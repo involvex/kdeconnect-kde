@@ -101,6 +101,19 @@ DeviceIndicator::DeviceIndicator(DeviceDbusInterface* device)
 
     setWhenAvailable(device->hasPlugin(QStringLiteral("kdeconnect_share")), [sendFile](bool available) { sendFile->setVisible(available); }, this);
 
+    auto sendDir = addAction(QIcon::fromTheme(QStringLiteral("folder-share")), i18n("Send folder"));
+    connect(sendDir, &QAction::triggered, device, [device, this](){
+        const QUrl url = QFileDialog::getExistingDirectoryUrl(parentWidget(), i18n("Select folder to send to '%1'", device->name()));
+        if (url.isEmpty())
+            return;
+
+        QDBusMessage msg = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kdeconnect"), QStringLiteral("/modules/kdeconnect/devices/") + device->id() + QStringLiteral("/share"), QStringLiteral("org.kde.kdeconnect.device.share"), QStringLiteral("shareUrl"));
+        msg.setArguments(QVariantList() << url.toString() + QLatin1Char('/'));
+        DBusHelper::sessionBus().call(msg);
+    });
+
+    setWhenAvailable(device->hasPlugin(QStringLiteral("kdeconnect_share")), [sendDir](bool available) { sendDir->setVisible(available); }, this);
+
     // Search current application path
     const QString kdeconnectsmsExecutable = QStandardPaths::findExecutable(QStringLiteral("kdeconnect-sms"), { QCoreApplication::applicationDirPath() });
     if (!kdeconnectsmsExecutable.isEmpty()) {

@@ -70,6 +70,7 @@ else()
     endif()
 
     find_package(KF5PeopleVCard)
+    find_package(KF5Archive)
     set_package_properties(KF5PeopleVCard PROPERTIES
         PURPOSE "Read vcards from the file system"
         URL "https://invent.kde.org/pim/kpeoplevcard"

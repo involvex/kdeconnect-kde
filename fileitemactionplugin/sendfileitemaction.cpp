@@ -56,6 +56,7 @@ QList<QAction*> SendFileItemAction::actions(const KFileItemListProperties& fileI
         action->setProperty("id", id);
         action->setProperty("urls", QVariant::fromValue(fileItemInfos.urlList()));
         action->setProperty("parentWidget", QVariant::fromValue(parentWidget));
+        action->setProperty("isDir", QVariant::fromValue(fileItemInfos.isDirectory()));
         connect(action, &QAction::triggered, this, &SendFileItemAction::sendFile);
         actions += action;
     }

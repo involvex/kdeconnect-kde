@@ -36,7 +36,8 @@
         "Icon": "kdeconnect",
         "License": "GPL",
         "MimeTypes": [
-            "application/octet-stream"
+            "application/octet-stream",
+            "inode/directory"
         ],
         "Name": "Send file via KDE Connect",
         "Name[az]": "Faylı KDE Connect ilə göndərmək",

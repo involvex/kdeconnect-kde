@@ -5,6 +5,7 @@
  */
 
 #include "shareplugin.h"
+#include "share_debug.h"
 
 #include <QStandardPaths>
 #include <QProcess>
@@ -13,6 +14,7 @@
 #include <QDBusConnection>
 #include <QTemporaryFile>
 #include <QDateTime>
+#include <QFile>
 
 #include <KLocalizedString>
 #include <KJobTrackerInterface>
@@ -21,12 +23,15 @@
 #include <KIO/MkpathJob>
 #include <KApplicationTrader>
 #include <KFileUtils>
+#include <KZip>
 
 #include "core/filetransferjob.h"
 #include "core/daemon.h"
 #include "plugin_share_debug.h"
 
 K_PLUGIN_CLASS_WITH_JSON(SharePlugin, "kdeconnect_share.json")
+
+Q_LOGGING_CATEGORY(KDECONNECT_PLUGIN_SHARE, "kdeconnect.plugin.share")
 
 SharePlugin::SharePlugin(QObject* parent, const QVariantList& args)
     : KdeConnectPlugin(parent, args)
@@ -109,7 +114,7 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
         if (np.hasPayload()) {
             qint64 dateModified = np.get<qint64>(QStringLiteral("lastModified"), QDateTime::currentMSecsSinceEpoch());
             const bool open = np.get<bool>(QStringLiteral("open"), false);
-
+            
             if (!m_compositeJob) {
                 m_compositeJob = new CompositeFileTransferJob(device()->id());
                 KIO::getJobTracker()->registerJob(m_compositeJob);
@@ -117,7 +122,7 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
 
             FileTransferJob* job = np.createPayloadTransferJob(destination);
             job->setOriginName(device()->name() + QStringLiteral(": ") + filename);
-            connect(job, &KJob::result, this, [this, dateModified, open] (KJob* job) -> void { finished(job, dateModified, open); });
+            connect(job, &KJob::result, this, [this, dateModified, open, isDir] (KJob* job) -> void { finished(job, dateModified, open, isDir); });
             m_compositeJob->addSubjob(job);
 
             if (!m_compositeJob->isRunning()) {
@@ -163,7 +168,7 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
     return true;
 }
 
-void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open)
+void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open, const bool isDir)
 {
     FileTransferJob* ftjob = qobject_cast<FileTransferJob*>(job);
     if (ftjob && !job->error()) {
@@ -172,6 +177,9 @@ void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open
         qCDebug(KDECONNECT_PLUGIN_SHARE) << "File transfer finished." << ftjob->destination();
         if (open) {
             QDesktopServices::openUrl(ftjob->destination());
+        }
+        if(isDir) {
+
         }
     } else {
         qCDebug(KDECONNECT_PLUGIN_SHARE) << "File transfer failed." << (ftjob ? ftjob->destination() : QUrl());
@@ -186,7 +194,25 @@ void SharePlugin::openDestinationFolder()
 void SharePlugin::shareUrl(const QUrl& url, bool open)
 {
     NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
-    if (url.isLocalFile()) {
+    QFileInfo file = url.toLocalFile();
+    if(file.isDir()) {
+        QSharedPointer<QTemporaryFile> tmpfile(new QTemporaryFile);
+        KZip zip(&(*tmpfile));
+        qDebug()<<url.toLocalFile()<<' '<<file.isDir()<<' '<<open<<'\n';
+        QDir dir(url.toLocalFile());
+        if(!zip.open(QIODevice::WriteOnly)||!zip.addLocalDirectory(url.toLocalFile(), dir.dirName())){
+            Daemon::instance()->reportError(i18n("Could not create zip"), i18n("%1", url.toLocalFile()));
+            return;
+        } else {
+            packet.setPayload(tmpfile, tmpfile->size());
+            packet.set<QString>(QStringLiteral("filename"), dir.dirName());
+            packet.set<bool>(QStringLiteral("open"), open);
+            packet.set<bool>(QStringLiteral("dir"), true);
+        }
+        qDebug()<<"Packet successfully created"<<'\n';
+        zip.close();
+    }
+    else if (url.isLocalFile()) {
         QSharedPointer<QFile> ioFile(new QFile(url.toLocalFile()));
 
         if (!ioFile->exists()) {
