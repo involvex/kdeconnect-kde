@@ -112,7 +112,7 @@ DeviceIndicator::DeviceIndicator(DeviceDbusInterface* device)
         DBusHelper::sessionBus().call(msg);
     });
 
-    setWhenAvailable(device->hasPlugin(QStringLiteral("kdeconnect_share")), [sendDir](bool available) { sendDir->setVisible(available); }, this);
+    sendDir->setVisible(device->type() == QStringLiteral("desktop") || device->type() == QStringLiteral("laptop"));
 
     // Search current application path
     const QString kdeconnectsmsExecutable = QStandardPaths::findExecutable(QStringLiteral("kdeconnect-sms"), { QCoreApplication::applicationDirPath() });

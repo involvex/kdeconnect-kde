@@ -114,7 +114,8 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
         if (np.hasPayload()) {
             qint64 dateModified = np.get<qint64>(QStringLiteral("lastModified"), QDateTime::currentMSecsSinceEpoch());
             const bool open = np.get<bool>(QStringLiteral("open"), false);
-            
+            const bool isDir = np.get<bool>(QStringLiteral("isDir"), false);
+
             if (!m_compositeJob) {
                 m_compositeJob = new CompositeFileTransferJob(device()->id());
                 KIO::getJobTracker()->registerJob(m_compositeJob);
@@ -122,7 +123,7 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
 
             FileTransferJob* job = np.createPayloadTransferJob(destination);
             job->setOriginName(device()->name() + QStringLiteral(": ") + filename);
-            connect(job, &KJob::result, this, [this, dateModified, open, isDir] (KJob* job) -> void { finished(job, dateModified, open, isDir); });
+            connect(job, &KJob::result, this, [this, dateModified, open, dir] (KJob* job) -> void { finished(job, dateModified, open, dir); });
             m_compositeJob->addSubjob(job);
 
             if (!m_compositeJob->isRunning()) {
@@ -168,7 +169,7 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
     return true;
 }
 
-void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open, const bool isDir)
+void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open, const bool dir)
 {
     FileTransferJob* ftjob = qobject_cast<FileTransferJob*>(job);
     if (ftjob && !job->error()) {
@@ -178,8 +179,33 @@ void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open
         if (open) {
             QDesktopServices::openUrl(ftjob->destination());
         }
-        if(isDir) {
-
+        if(dir) {
+            qDebug()<<"Is dir"<<'\n';
+            QUrl url = ftjob->destination();
+            QSharedPointer<QFile> ioFile(new QFile(url.toLocalFile()));
+            if (!ioFile->exists()) {
+                Daemon::instance()->reportError(i18n("Could not open file"), i18n("%1 does not exist", url.toLocalFile()));
+                return;
+            } else {
+                KZip zip(&(*ioFile));
+                if(!zip.open(QIODevice::ReadOnly)) {
+                    Daemon::instance()->reportError(i18n("Could not open zip"), i18n("%1", url.toLocalFile()));
+                    return;
+                }
+                QDir root(url.toLocalFile());
+                KJob* job = KIO::mkpath(url);
+                bool ret = job->exec();
+                if (!ret) {
+                    qWarning() << "couldn't create" << url;
+                }
+                if(!static_cast<const KArchiveDirectory*>(zip.directory()->entry(root.dirName()))->copyTo(root.path() , true)) {
+                    Daemon::instance()->reportError(i18n("Error in extraction") ,i18n("Corrupted zip"));
+                    return;
+                }
+                if(!ioFile->remove())
+                    return;
+                qDebug()<<dir<<'\n';
+            }
         }
     } else {
         qCDebug(KDECONNECT_PLUGIN_SHARE) << "File transfer failed." << (ftjob ? ftjob->destination() : QUrl());
@@ -195,12 +221,12 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
 {
     NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
     QFileInfo file = url.toLocalFile();
-    if(file.isDir()) {
+    if (file.isDir()) {
         QSharedPointer<QTemporaryFile> tmpfile(new QTemporaryFile);
         KZip zip(&(*tmpfile));
         qDebug()<<url.toLocalFile()<<' '<<file.isDir()<<' '<<open<<'\n';
         QDir dir(url.toLocalFile());
-        if(!zip.open(QIODevice::WriteOnly)||!zip.addLocalDirectory(url.toLocalFile(), dir.dirName())){
+        if(!(zip.open(QIODevice::WriteOnly)&&zip.addLocalDirectory(url.toLocalFile(), dir.dirName()))) {
             Daemon::instance()->reportError(i18n("Could not create zip"), i18n("%1", url.toLocalFile()));
             return;
         } else {
@@ -209,7 +235,7 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
             packet.set<bool>(QStringLiteral("open"), open);
             packet.set<bool>(QStringLiteral("dir"), true);
         }
-        qDebug()<<"Packet successfully created"<<'\n';
+        qDebug()<<"Zip successfully created"<<'\n';
         zip.close();
     }
     else if (url.isLocalFile()) {
