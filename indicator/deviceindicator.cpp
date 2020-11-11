@@ -107,12 +107,14 @@ DeviceIndicator::DeviceIndicator(DeviceDbusInterface* device)
         if (url.isEmpty())
             return;
 
+    qDebug()<<device->type()<<'\n';
         QDBusMessage msg = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kdeconnect"), QStringLiteral("/modules/kdeconnect/devices/") + device->id() + QStringLiteral("/share"), QStringLiteral("org.kde.kdeconnect.device.share"), QStringLiteral("shareUrl"));
         msg.setArguments(QVariantList() << url.toString() + QLatin1Char('/'));
         DBusHelper::sessionBus().call(msg);
     });
 
-    sendDir->setVisible(device->type() == QStringLiteral("desktop") || device->type() == QStringLiteral("laptop"));
+    setWhenAvailable(device->hasPlugin(QStringLiteral("kdeconnect_share")), [sendDir](bool available) { sendDir->setVisible(available); }, this);
+    //sendDir->setVisible(device->type() == QStringLiteral("desktop") || device->type() == QStringLiteral("laptop"));
 
     // Search current application path
     const QString kdeconnectsmsExecutable = QStandardPaths::findExecutable(QStringLiteral("kdeconnect-sms"), { QCoreApplication::applicationDirPath() });

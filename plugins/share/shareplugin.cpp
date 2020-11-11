@@ -5,7 +5,6 @@
  */
 
 #include "shareplugin.h"
-#include "share_debug.h"
 
 #include <QStandardPaths>
 #include <QProcess>
@@ -31,8 +30,6 @@
 
 K_PLUGIN_CLASS_WITH_JSON(SharePlugin, "kdeconnect_share.json")
 
-Q_LOGGING_CATEGORY(KDECONNECT_PLUGIN_SHARE, "kdeconnect.plugin.share")
-
 SharePlugin::SharePlugin(QObject* parent, const QVariantList& args)
     : KdeConnectPlugin(parent, args)
     , m_compositeJob()
@@ -50,6 +47,7 @@ QUrl SharePlugin::destinationDir() const
 
     KJob* job = KIO::mkpath(dir);
     bool ret = job->exec();
+    job->errorText();
     if (!ret) {
         qWarning() << "couldn't create" << dir;
     }
@@ -123,7 +121,7 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
 
             FileTransferJob* job = np.createPayloadTransferJob(destination);
             job->setOriginName(device()->name() + QStringLiteral(": ") + filename);
-            connect(job, &KJob::result, this, [this, dateModified, open, dir] (KJob* job) -> void { finished(job, dateModified, open, dir); });
+            connect(job, &KJob::result, this, [this, dateModified, open, isDir] (KJob* job) -> void { finished(job, dateModified, open, isDir); });
             m_compositeJob->addSubjob(job);
 
             if (!m_compositeJob->isRunning()) {
@@ -169,7 +167,7 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
     return true;
 }
 
-void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open, const bool dir)
+void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open, const bool isDir)
 {
     FileTransferJob* ftjob = qobject_cast<FileTransferJob*>(job);
     if (ftjob && !job->error()) {
@@ -179,7 +177,7 @@ void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open
         if (open) {
             QDesktopServices::openUrl(ftjob->destination());
         }
-        if(dir) {
+        if(isDir) {
             qDebug()<<"Is dir"<<'\n';
             QUrl url = ftjob->destination();
             QSharedPointer<QFile> ioFile(new QFile(url.toLocalFile()));
@@ -194,6 +192,7 @@ void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open
                 }
                 QDir root(url.toLocalFile());
                 KJob* job = KIO::mkpath(url);
+                qDebug()<<job->errorText()<<'\n';
                 bool ret = job->exec();
                 if (!ret) {
                     qWarning() << "couldn't create" << url;
@@ -204,7 +203,7 @@ void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open
                 }
                 if(!ioFile->remove())
                     return;
-                qDebug()<<dir<<'\n';
+                qDebug()<<isDir<<'\n';
             }
         }
     } else {
@@ -221,33 +220,36 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
 {
     NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
     QFileInfo file = url.toLocalFile();
-    if (file.isDir()) {
-        QSharedPointer<QTemporaryFile> tmpfile(new QTemporaryFile);
-        KZip zip(&(*tmpfile));
-        qDebug()<<url.toLocalFile()<<' '<<file.isDir()<<' '<<open<<'\n';
-        QDir dir(url.toLocalFile());
-        if(!(zip.open(QIODevice::WriteOnly)&&zip.addLocalDirectory(url.toLocalFile(), dir.dirName()))) {
-            Daemon::instance()->reportError(i18n("Could not create zip"), i18n("%1", url.toLocalFile()));
-            return;
+    if(url.isLocalFile()) {
+        if (file.isDir()) {
+            QSharedPointer<QTemporaryFile> tmpFile(new QTemporaryFile);
+            tmpFile->setFileTemplate(QStringLiteral("kdeconnect-XXXXXX.zip"));
+            tmpFile->open();
+            QSharedPointer<KZip> zip(new KZip(&(*tmpFile)));
+            QDir dir(url.toLocalFile());
+            qDebug()<<url.toLocalFile()<<' '<<file.isDir()<<dir.dirName() + QStringLiteral(".zip")<<' '<<open<<'\n';
+            if(!(zip->open(QIODevice::WriteOnly)&&zip->addLocalDirectory(url.toLocalFile(), dir.dirName()))) {
+                Daemon::instance()->reportError(i18n("Could not create zip"), i18n("%1", url.toLocalFile()));
+                return;
+            } else {
+                packet.setPayload(tmpFile, tmpFile->size());
+                packet.set<QString>(QStringLiteral("filename"), dir.dirName() + QStringLiteral(".zip"));
+                packet.set<bool>(QStringLiteral("open"), open);
+                packet.set<bool>(QStringLiteral("dir"), true);
+            }
+            qDebug()<<"Zip successfully created"<<packet.body()<<packet.payloadTransferInfo()<<packet.type()<<packet.payload()<<packet.payloadSize()<<tmpFile->size()<<tmpFile->fileName()<<'\n';
         } else {
-            packet.setPayload(tmpfile, tmpfile->size());
-            packet.set<QString>(QStringLiteral("filename"), dir.dirName());
-            packet.set<bool>(QStringLiteral("open"), open);
-            packet.set<bool>(QStringLiteral("dir"), true);
-        }
-        qDebug()<<"Zip successfully created"<<'\n';
-        zip.close();
-    }
-    else if (url.isLocalFile()) {
-        QSharedPointer<QFile> ioFile(new QFile(url.toLocalFile()));
+            QSharedPointer<QFile> ioFile(new QFile(url.toLocalFile()));
 
-        if (!ioFile->exists()) {
-            Daemon::instance()->reportError(i18n("Could not share file"), i18n("%1 does not exist", url.toLocalFile()));
-            return;
-        } else {
-            packet.setPayload(ioFile, ioFile->size());
-            packet.set<QString>(QStringLiteral("filename"), QUrl(url).fileName());
-            packet.set<bool>(QStringLiteral("open"), open);
+            if (!ioFile->exists()) {
+                Daemon::instance()->reportError(i18n("Could not share file"), i18n("%1 does not exist", url.toLocalFile()));
+                return;
+            } else {
+                packet.setPayload(ioFile, ioFile->size());
+                packet.set<QString>(QStringLiteral("filename"), QUrl(url).fileName());
+                packet.set<bool>(QStringLiteral("open"), open);
+                qDebug()<<QUrl(url).fileName()<<packet.body()<<ioFile->fileName()<<'\n';
+            }
         }
     } else {
         packet.set<QString>(QStringLiteral("url"), url.toString());
