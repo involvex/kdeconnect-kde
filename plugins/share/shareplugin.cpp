@@ -22,7 +22,7 @@
 #include <KIO/MkpathJob>
 #include <KApplicationTrader>
 #include <KFileUtils>
-#include <KZip>
+#include <KTar>
 
 #include "core/filetransferjob.h"
 #include "core/daemon.h"
@@ -174,38 +174,29 @@ void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open
         Q_EMIT shareReceived(ftjob->destination().toString());
         setDateModified(ftjob->destination(), dateModified);
         qCDebug(KDECONNECT_PLUGIN_SHARE) << "File transfer finished." << ftjob->destination();
-        if (open) {
-            QDesktopServices::openUrl(ftjob->destination());
-        }
         if(isDir) {
-            qDebug()<<"Is dir"<<'\n';
-            QUrl url = ftjob->destination();
-            QSharedPointer<QFile> ioFile(new QFile(url.toLocalFile()));
-            if (!ioFile->exists()) {
-                Daemon::instance()->reportError(i18n("Could not open file"), i18n("%1 does not exist", url.toLocalFile()));
+            QString destUrl = ftjob->destination().toLocalFile();
+            QString defaultDownloadPath = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+            QSharedPointer<QFile> ioFile(new QFile(destUrl));
+            KTar tar(&(*ioFile));
+            if(!tar.open(QIODevice::ReadOnly)) {
+                Daemon::instance()->reportError(i18n("Could not open tar"), i18n("%1", defaultDownloadPath));
                 return;
-            } else {
-                KZip zip(&(*ioFile));
-                if(!zip.open(QIODevice::ReadOnly)) {
-                    Daemon::instance()->reportError(i18n("Could not open zip"), i18n("%1", url.toLocalFile()));
-                    return;
-                }
-                QDir root(url.toLocalFile());
-                KJob* job = KIO::mkpath(url);
-                qDebug()<<job->errorText()<<'\n';
-                bool ret = job->exec();
-                if (!ret) {
-                    qWarning() << "couldn't create" << url;
-                }
-                if(!static_cast<const KArchiveDirectory*>(zip.directory()->entry(root.dirName()))->copyTo(root.path() , true)) {
-                    Daemon::instance()->reportError(i18n("Error in extraction") ,i18n("Corrupted zip"));
-                    return;
-                }
-                if(!ioFile->remove())
-                    return;
-                qDebug()<<isDir<<'\n';
             }
-        }
+            QDir root(defaultDownloadPath);
+            KJob* job = KIO::mkpath(QUrl(defaultDownloadPath));
+            job->exec();
+            if(!tar.directory()->copyTo(defaultDownloadPath, true)){
+                Daemon::instance()->reportError(i18n("Error in extraction") ,i18n("Corrupted tar"));
+                return;
+            } else{
+                qDebug()<<"Tar Extracted\n";
+            }
+            if(!ioFile->remove())
+                return;
+            } else if (open) {
+                QDesktopServices::openUrl(ftjob->destination());
+            }
     } else {
         qCDebug(KDECONNECT_PLUGIN_SHARE) << "File transfer failed." << (ftjob ? ftjob->destination() : QUrl());
     }
@@ -223,21 +214,20 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
     if(url.isLocalFile()) {
         if (file.isDir()) {
             QSharedPointer<QTemporaryFile> tmpFile(new QTemporaryFile);
-            tmpFile->setFileTemplate(QStringLiteral("kdeconnect-XXXXXX.zip"));
+            tmpFile->setFileTemplate(QStringLiteral("kdeconnect-XXXXXX.tar"));
             tmpFile->open();
-            QSharedPointer<KZip> zip(new KZip(&(*tmpFile)));
+            QSharedPointer<KTar> tar(new KTar(&(*tmpFile)));
             QDir dir(url.toLocalFile());
-            qDebug()<<url.toLocalFile()<<' '<<file.isDir()<<dir.dirName() + QStringLiteral(".zip")<<' '<<open<<'\n';
-            if(!(zip->open(QIODevice::WriteOnly)&&zip->addLocalDirectory(url.toLocalFile(), dir.dirName()))) {
-                Daemon::instance()->reportError(i18n("Could not create zip"), i18n("%1", url.toLocalFile()));
+            if(!(tar->open(QIODevice::WriteOnly)&&tar->addLocalDirectory(url.toLocalFile(), dir.dirName()))) {
+                Daemon::instance()->reportError(i18n("Could not create tar"), i18n("%1", url.toLocalFile()));
                 return;
             } else {
                 packet.setPayload(tmpFile, tmpFile->size());
-                packet.set<QString>(QStringLiteral("filename"), dir.dirName() + QStringLiteral(".zip"));
+                packet.set<QString>(QStringLiteral("filename"), dir.dirName() + QStringLiteral(".tar"));
                 packet.set<bool>(QStringLiteral("open"), open);
                 packet.set<bool>(QStringLiteral("dir"), true);
             }
-            qDebug()<<"Zip successfully created"<<packet.body()<<packet.payloadTransferInfo()<<packet.type()<<packet.payload()<<packet.payloadSize()<<tmpFile->size()<<tmpFile->fileName()<<'\n';
+            qDebug()<<"Tar successfully created\n";
         } else {
             QSharedPointer<QFile> ioFile(new QFile(url.toLocalFile()));
 
@@ -248,7 +238,6 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
                 packet.setPayload(ioFile, ioFile->size());
                 packet.set<QString>(QStringLiteral("filename"), QUrl(url).fileName());
                 packet.set<bool>(QStringLiteral("open"), open);
-                qDebug()<<QUrl(url).fileName()<<packet.body()<<ioFile->fileName()<<'\n';
             }
         }
     } else {
