@@ -47,9 +47,9 @@ QUrl SharePlugin::destinationDir() const
 
     KJob* job = KIO::mkpath(dir);
     bool ret = job->exec();
-    job->errorText();
     if (!ret) {
-        qWarning() << "couldn't create" << dir;
+        qWarning()<<"couldn't create"<< dir;
+        qDebug()<<job->errorText();
     }
 
     return dir;
@@ -190,7 +190,7 @@ void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open
                 Daemon::instance()->reportError(i18n("Error in extraction") ,i18n("Corrupted tar"));
                 return;
             } else{
-                qDebug()<<"Tar Extracted\n";
+                qDebug()<<"Tar Extracted";
             }
             if(!ioFile->remove())
                 return;
@@ -227,7 +227,7 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
                 packet.set<bool>(QStringLiteral("open"), open);
                 packet.set<bool>(QStringLiteral("dir"), true);
             }
-            qDebug()<<"Tar successfully created\n";
+            qDebug()<<"Tar successfully created";
         } else {
             QSharedPointer<QFile> ioFile(new QFile(url.toLocalFile()));
 
