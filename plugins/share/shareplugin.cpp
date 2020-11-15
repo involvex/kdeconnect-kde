@@ -23,6 +23,7 @@
 #include <KApplicationTrader>
 #include <KFileUtils>
 #include <KTar>
+#include<KCompressionDevice>
 
 #include "core/filetransferjob.h"
 #include "core/daemon.h"
@@ -214,16 +215,20 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
     if(url.isLocalFile()) {
         if (file.isDir()) {
             QSharedPointer<QTemporaryFile> tmpFile(new QTemporaryFile);
-            tmpFile->setFileTemplate(QStringLiteral("kdeconnect-XXXXXX.tar"));
+            QSharedPointer<KCompressionDevice> compressed(new KCompressionDevice(&*tmpFile, false, KCompressionDevice::GZip));
+            compressed->open(QIODevice::WriteOnly);
+            tmpFile->setFileTemplate(QStringLiteral("kdeconnect-XXXXXX.tar.gz"));
             tmpFile->open();
-            QSharedPointer<KTar> tar(new KTar(&(*tmpFile)));
+            QSharedPointer<KTar> tar(new KTar(&*compressed));
             QDir dir(url.toLocalFile());
             if(!(tar->open(QIODevice::WriteOnly)&&tar->addLocalDirectory(url.toLocalFile(), dir.dirName()))) {
                 Daemon::instance()->reportError(i18n("Could not create tar"), i18n("%1", url.toLocalFile()));
                 return;
             } else {
+                tar->close();
+                compressed->close();
                 packet.setPayload(tmpFile, tmpFile->size());
-                packet.set<QString>(QStringLiteral("filename"), dir.dirName() + QStringLiteral(".tar"));
+                packet.set<QString>(QStringLiteral("filename"), dir.dirName() + QStringLiteral(".tar.gz"));
                 packet.set<bool>(QStringLiteral("open"), open);
                 packet.set<bool>(QStringLiteral("dir"), true);
             }
