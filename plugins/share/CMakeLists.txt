@@ -19,7 +19,6 @@ target_link_libraries(kdeconnect_share
     KF5::I18n
     KF5::KIOWidgets
     KF5::Service
-    KF5::Archive
 )
 
 #######################################

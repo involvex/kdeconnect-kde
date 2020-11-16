@@ -22,8 +22,7 @@
 #include <KIO/MkpathJob>
 #include <KApplicationTrader>
 #include <KFileUtils>
-#include <KTar>
-#include<KCompressionDevice>
+#include<QDirIterator>
 
 #include "core/filetransferjob.h"
 #include "core/daemon.h"
@@ -113,7 +112,7 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
         if (np.hasPayload()) {
             qint64 dateModified = np.get<qint64>(QStringLiteral("lastModified"), QDateTime::currentMSecsSinceEpoch());
             const bool open = np.get<bool>(QStringLiteral("open"), false);
-            const bool isDir = np.get<bool>(QStringLiteral("isDir"), false);
+            const QString dirPath = np.get<QString>(QStringLiteral("dirpath"), QString());
 
             if (!m_compositeJob) {
                 m_compositeJob = new CompositeFileTransferJob(device()->id());
@@ -122,7 +121,7 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
 
             FileTransferJob* job = np.createPayloadTransferJob(destination);
             job->setOriginName(device()->name() + QStringLiteral(": ") + filename);
-            connect(job, &KJob::result, this, [this, dateModified, open, isDir] (KJob* job) -> void { finished(job, dateModified, open, isDir); });
+            connect(job, &KJob::result, this, [this, dateModified, open, dirPath] (KJob* job) -> void { finished(job, dateModified, open, dirPath); });
             m_compositeJob->addSubjob(job);
 
             if (!m_compositeJob->isRunning()) {
@@ -133,6 +132,12 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
             file.open(QIODevice::WriteOnly);
             file.close();
         }
+    } else if(np.has(QStringLiteral("dirpath"))) {
+            QString defaultDownloadPath = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+            QString dirPath = defaultDownloadPath + QStringLiteral("/") + np.get<QString>(QStringLiteral("dirpath"));
+            QDir dir(dirPath);
+            if(!dir.exists())
+                dir.mkpath(dir.absolutePath());
     } else if (np.has(QStringLiteral("text"))) {
         QString text = np.get<QString>(QStringLiteral("text"));
 
@@ -168,36 +173,28 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
     return true;
 }
 
-void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open, const bool isDir)
+void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open, QString dirPath)
 {
+    const QString defaultDownloadPath = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
     FileTransferJob* ftjob = qobject_cast<FileTransferJob*>(job);
     if (ftjob && !job->error()) {
         Q_EMIT shareReceived(ftjob->destination().toString());
         setDateModified(ftjob->destination(), dateModified);
         qCDebug(KDECONNECT_PLUGIN_SHARE) << "File transfer finished." << ftjob->destination();
-        if(isDir) {
+        if(!dirPath.isEmpty()) {
+            QDir dir(dirPath.left(dirPath.lastIndexOf(QLatin1Char('/'))));
+            if(!dir.exists()){
+                dir.mkpath(dir.absolutePath());
+            }
             QString destUrl = ftjob->destination().toLocalFile();
-            QString defaultDownloadPath = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
             QSharedPointer<QFile> ioFile(new QFile(destUrl));
-            KTar tar(&(*ioFile));
-            if(!tar.open(QIODevice::ReadOnly)) {
-                Daemon::instance()->reportError(i18n("Could not open tar"), i18n("%1", defaultDownloadPath));
-                return;
-            }
-            QDir root(defaultDownloadPath);
-            KJob* job = KIO::mkpath(QUrl(defaultDownloadPath));
-            job->exec();
-            if(!tar.directory()->copyTo(defaultDownloadPath, true)){
-                Daemon::instance()->reportError(i18n("Error in extraction") ,i18n("Corrupted tar"));
-                return;
-            } else{
-                qDebug()<<"Tar Extracted";
-            }
-            if(!ioFile->remove())
+           if (!ioFile->rename(dirPath)) {
+                Daemon::instance()->reportError(i18n("File already exists"), i18n("%1", dirPath));
                 return;
             } else if (open) {
                 QDesktopServices::openUrl(ftjob->destination());
             }
+        }
     } else {
         qCDebug(KDECONNECT_PLUGIN_SHARE) << "File transfer failed." << (ftjob ? ftjob->destination() : QUrl());
     }
@@ -210,32 +207,35 @@ void SharePlugin::openDestinationFolder()
 
 void SharePlugin::shareUrl(const QUrl& url, bool open)
 {
-    NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
     QFileInfo file = url.toLocalFile();
-    if(url.isLocalFile()) {
-        if (file.isDir()) {
-            QSharedPointer<QTemporaryFile> tmpFile(new QTemporaryFile);
-            QSharedPointer<KCompressionDevice> compressed(new KCompressionDevice(&*tmpFile, false, KCompressionDevice::GZip));
-            compressed->open(QIODevice::WriteOnly);
-            tmpFile->setFileTemplate(QStringLiteral("kdeconnect-XXXXXX.tar.gz"));
-            tmpFile->open();
-            QSharedPointer<KTar> tar(new KTar(&*compressed));
+    if(url.isLocalFile() && file.isDir()) {
+            QDirIterator dirIterator(url.toLocalFile(),QDir::AllEntries | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
             QDir dir(url.toLocalFile());
-            if(!(tar->open(QIODevice::WriteOnly)&&tar->addLocalDirectory(url.toLocalFile(), dir.dirName()))) {
-                Daemon::instance()->reportError(i18n("Could not create tar"), i18n("%1", url.toLocalFile()));
-                return;
-            } else {
-                tar->close();
-                compressed->close();
-                packet.setPayload(tmpFile, tmpFile->size());
-                packet.set<QString>(QStringLiteral("filename"), dir.dirName() + QStringLiteral(".tar.gz"));
-                packet.set<bool>(QStringLiteral("open"), open);
-                packet.set<bool>(QStringLiteral("dir"), true);
+            while(dirIterator.hasNext()) {
+                NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
+                dirIterator.next();
+                QDir parentDir(url.toLocalFile());
+                parentDir.cdUp();
+                 QString path = parentDir.cleanPath(parentDir.relativeFilePath(dirIterator.filePath()));
+                 if(dirIterator.fileInfo().isDir()){
+                     packet.set<QString>(QStringLiteral("dirpath"), path);
+                     sendPacket(packet);
+                 } else {
+                     QSharedPointer<QFile> ioFile(new QFile(dirIterator.filePath()));
+                     if (!ioFile->exists()) {
+                         Daemon::instance()->reportError(i18n("Could not share file"), i18n("%1 does not exist", url.toLocalFile()));
+                         return;
+                     } else {
+                         packet.setPayload(ioFile, ioFile->size());
+                         packet.set<QString>(QStringLiteral("filename"), dirIterator.fileName());
+                         packet.set<QString>(QStringLiteral("dirpath"), path);
+                         sendPacket(packet);
+                     }
+                 }
             }
-            qDebug()<<"Tar successfully created";
-        } else {
+        } else if(url.isLocalFile()) {
+            NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
             QSharedPointer<QFile> ioFile(new QFile(url.toLocalFile()));
-
             if (!ioFile->exists()) {
                 Daemon::instance()->reportError(i18n("Could not share file"), i18n("%1 does not exist", url.toLocalFile()));
                 return;
@@ -244,14 +244,16 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
                 packet.set<QString>(QStringLiteral("filename"), QUrl(url).fileName());
                 packet.set<bool>(QStringLiteral("open"), open);
             }
-        }
-    } else {
+            sendPacket(packet);
+        } else {
+        NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
         packet.set<QString>(QStringLiteral("url"), url.toString());
+        sendPacket(packet);
     }
-    sendPacket(packet);
 }
 
-void SharePlugin::shareUrls(const QStringList& urls) {
+void SharePlugin::shareUrls(const QStringList& urls)
+{
     for(const QString& url : urls) {
         shareUrl(QUrl(url), false);
     }
