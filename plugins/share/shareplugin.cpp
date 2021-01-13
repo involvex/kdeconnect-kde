@@ -134,6 +134,7 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
         }
     } else if(np.has(QStringLiteral("dirpath"))) {
             QString defaultDownloadPath = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+            // TODO: Test receiving folder on PC
             QString dirPath = defaultDownloadPath + QStringLiteral("/") + np.get<QString>(QStringLiteral("dirpath"));
             QDir dir(dirPath);
             if(!dir.exists())
@@ -205,46 +206,53 @@ void SharePlugin::openDestinationFolder()
     QDesktopServices::openUrl(destinationDir());
 }
 
+void SharePlugin::shareFile(const QUrl& url, bool open, const QString& relativeFilePath = QString())
+{
+    NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
+    QSharedPointer<QFile> ioFile(new QFile(url.path()));
+    if (!ioFile->exists()) {
+        Daemon::instance()->reportError(i18n("Could not share file"), i18n("%1 does not exist", url.toLocalFile()));
+        return;
+    } else {
+        packet.setPayload(ioFile, ioFile->size());
+        packet.set<QString>(QStringLiteral("filename"), url.fileName());
+        packet.set<bool>(QStringLiteral("open"), open);
+        if(!relativeFilePath.isEmpty())
+                packet.set<QString>(QStringLiteral("dirpath"), relativeFilePath);
+    }
+    sendPacket(packet);
+}
+
+void SharePlugin::shareDir(const QUrl& url)
+{
+    QDirIterator dirIterator(url.path(),QDir::AllEntries | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+    while(dirIterator.hasNext()) {
+        NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
+        dirIterator.next();
+        // Get the root path of the folder to be shared
+        QDir parentDir(url.path());
+        parentDir.cdUp();
+        // Get the relateive paths corresponding to the root folder
+        QString path = parentDir.cleanPath(parentDir.relativeFilePath(dirIterator.filePath()));
+        if(dirIterator.fileInfo().isDir()){
+            packet.set<QString>(QStringLiteral("dirpath"), path);
+            sendPacket(packet);
+        } else {
+            QUrl fileUrl(dirIterator.filePath());
+            qDebug() << fileUrl.path() << fileUrl << '\n' << dirIterator.filePath() << '\n';
+            shareFile(fileUrl, false, path);
+        }
+    }
+}
+
 void SharePlugin::shareUrl(const QUrl& url, bool open)
 {
-    QFileInfo file = url.toLocalFile();
+    QUrl localUrl(url.toLocalFile());
+    QFileInfo file(localUrl.path());
     if(url.isLocalFile() && file.isDir()) {
-            QDirIterator dirIterator(url.toLocalFile(),QDir::AllEntries | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
-            QDir dir(url.toLocalFile());
-            while(dirIterator.hasNext()) {
-                NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
-                dirIterator.next();
-                QDir parentDir(url.toLocalFile());
-                parentDir.cdUp();
-                 QString path = parentDir.cleanPath(parentDir.relativeFilePath(dirIterator.filePath()));
-                 if(dirIterator.fileInfo().isDir()){
-                     packet.set<QString>(QStringLiteral("dirpath"), path);
-                     sendPacket(packet);
-                 } else {
-                     QSharedPointer<QFile> ioFile(new QFile(dirIterator.filePath()));
-                     if (!ioFile->exists()) {
-                         Daemon::instance()->reportError(i18n("Could not share file"), i18n("%1 does not exist", url.toLocalFile()));
-                         return;
-                     } else {
-                         packet.setPayload(ioFile, ioFile->size());
-                         packet.set<QString>(QStringLiteral("filename"), dirIterator.fileName());
-                         packet.set<QString>(QStringLiteral("dirpath"), path);
-                         sendPacket(packet);
-                     }
-                 }
-            }
+            shareDir(localUrl);
         } else if(url.isLocalFile()) {
-            NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
-            QSharedPointer<QFile> ioFile(new QFile(url.toLocalFile()));
-            if (!ioFile->exists()) {
-                Daemon::instance()->reportError(i18n("Could not share file"), i18n("%1 does not exist", url.toLocalFile()));
-                return;
-            } else {
-                packet.setPayload(ioFile, ioFile->size());
-                packet.set<QString>(QStringLiteral("filename"), QUrl(url).fileName());
-                packet.set<bool>(QStringLiteral("open"), open);
-            }
-            sendPacket(packet);
+            shareFile(localUrl, open);
         } else {
         NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
         packet.set<QString>(QStringLiteral("url"), url.toString());

@@ -42,6 +42,8 @@ Q_SIGNALS:
 
 private:
     void finished(KJob* job, const qint64 dateModified, const bool open, QString dirPath);
+    void shareDir(const QUrl& url);
+    void shareFile(const QUrl& url, bool open, const QString& relativeFilePath);
     void shareUrl(const QUrl& url, bool open);
     QUrl destinationDir() const;
     QUrl getFileDestination(const QString filename) const;
