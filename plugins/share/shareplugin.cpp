@@ -239,7 +239,6 @@ void SharePlugin::shareDir(const QUrl& url)
             sendPacket(packet);
         } else {
             QUrl fileUrl(dirIterator.filePath());
-            qDebug() << fileUrl.path() << fileUrl << '\n' << dirIterator.filePath() << '\n';
             shareFile(fileUrl, false, path);
         }
     }
