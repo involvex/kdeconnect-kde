@@ -183,6 +183,7 @@ void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open
         setDateModified(ftjob->destination(), dateModified);
         qCDebug(KDECONNECT_PLUGIN_SHARE) << "File transfer finished." << ftjob->destination();
         if(!dirPath.isEmpty()) {
+            // get the parent folder of the file, if it belongs to a directory being shared
             QDir dir(dirPath.left(dirPath.lastIndexOf(QLatin1Char('/'))));
             if(!dir.exists()){
                 dir.mkpath(dir.absolutePath());
