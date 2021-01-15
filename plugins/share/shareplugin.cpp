@@ -251,12 +251,13 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
     QFileInfo file(localUrl.path());
     if (url.isLocalFile() && file.isDir()) {
             shareDir(localUrl);
-        } else if(url.isLocalFile()) {
+        } else if (url.isLocalFile()) {
             shareFile(localUrl, open);
         } else {
-        NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
-        packet.set<QString>(QStringLiteral("url"), url.toString());
-        sendPacket(packet);
+            NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
+            packet.set<QString>(QStringLiteral("url"), url.toString());
+            sendPacket(packet);
+
     }
 }
 
