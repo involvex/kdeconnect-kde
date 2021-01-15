@@ -48,7 +48,7 @@ QUrl SharePlugin::destinationDir() const
     KJob* job = KIO::mkpath(dir);
     bool ret = job->exec();
     if (!ret) {
-        qWarning()<<"couldn't create"<< dir;
+        qWarning() << "couldn't create " << dir;
         qDebug()<<job->errorText();
     }
 
