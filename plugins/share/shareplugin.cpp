@@ -185,7 +185,7 @@ void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open
         if (!dirPath.isEmpty()) {
             // get the parent folder of the file, if it belongs to a directory being shared
             QDir dir(dirPath.left(dirPath.lastIndexOf(QLatin1Char('/'))));
-            if(!dir.exists()){
+            if (!dir.exists()) {
                 dir.mkpath(dir.absolutePath());
             }
             QString destUrl = ftjob->destination().toLocalFile();
