@@ -218,9 +218,9 @@ void SharePlugin::shareFile(const QUrl& url, bool open, const QString& relativeF
         packet.setPayload(ioFile, ioFile->size());
         packet.set<QString>(QStringLiteral("filename"), url.fileName());
         packet.set<bool>(QStringLiteral("open"), open);
-        if(!relativeFilePath.isEmpty())
-                packet.set<QString>(QStringLiteral("dirpath"), relativeFilePath);
-    }
+        if (!relativeFilePath.isEmpty()) {
+            packet.set<QString>(QStringLiteral("dirpath"), relativeFilePath);
+        }
     sendPacket(packet);
 }
 
