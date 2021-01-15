@@ -22,7 +22,7 @@
 #include <KIO/MkpathJob>
 #include <KApplicationTrader>
 #include <KFileUtils>
-#include<QDirIterator>
+#include <QDirIterator>
 
 #include "core/filetransferjob.h"
 #include "core/daemon.h"
