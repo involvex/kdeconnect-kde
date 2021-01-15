@@ -235,7 +235,7 @@ void SharePlugin::shareDir(const QUrl& url)
         parentDir.cdUp();
         // Get the relateive paths corresponding to the root folder
         QString path = parentDir.cleanPath(parentDir.relativeFilePath(dirIterator.filePath()));
-        if(dirIterator.fileInfo().isDir()){
+        if (dirIterator.fileInfo().isDir()) {
             packet.set<QString>(QStringLiteral("dirpath"), path);
             sendPacket(packet);
         } else {
