@@ -137,8 +137,9 @@ bool SharePlugin::receivePacket(const NetworkPacket& np)
             // TODO: Test receiving folder on PC
             QString dirPath = defaultDownloadPath + QStringLiteral("/") + np.get<QString>(QStringLiteral("dirpath"));
             QDir dir(dirPath);
-            if(!dir.exists())
+            if(!dir.exists()) {
                 dir.mkpath(dir.absolutePath());
+            }
     } else if (np.has(QStringLiteral("text"))) {
         QString text = np.get<QString>(QStringLiteral("text"));
 
@@ -182,20 +183,22 @@ void SharePlugin::finished(KJob* job, const qint64 dateModified, const bool open
         Q_EMIT shareReceived(ftjob->destination().toString());
         setDateModified(ftjob->destination(), dateModified);
         qCDebug(KDECONNECT_PLUGIN_SHARE) << "File transfer finished." << ftjob->destination();
+
         if (!dirPath.isEmpty()) {
             // get the parent folder of the file, if it belongs to a directory being shared
             QDir dir(dirPath.left(dirPath.lastIndexOf(QLatin1Char('/'))));
             if (!dir.exists()) {
                 dir.mkpath(dir.absolutePath());
             }
+
             QString destUrl = ftjob->destination().toLocalFile();
             QSharedPointer<QFile> ioFile(new QFile(destUrl));
-           if (!ioFile->rename(dirPath)) {
+            if (!ioFile->rename(dirPath)) {
                 Daemon::instance()->reportError(i18n("File already exists"), i18n("%1", dirPath));
                 return;
-            } else if (open) {
-                QDesktopServices::openUrl(ftjob->destination());
             }
+        } else if (open) {
+            QDesktopServices::openUrl(ftjob->destination());
         }
     } else {
         qCDebug(KDECONNECT_PLUGIN_SHARE) << "File transfer failed." << (ftjob ? ftjob->destination() : QUrl());
@@ -221,7 +224,8 @@ void SharePlugin::shareFile(const QUrl& url, bool open, const QString& relativeF
         if (!relativeFilePath.isEmpty()) {
             packet.set<QString>(QStringLiteral("dirpath"), relativeFilePath);
         }
-    sendPacket(packet);
+        sendPacket(packet);
+    }
 }
 
 void SharePlugin::shareDir(const QUrl& url)
@@ -250,14 +254,13 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
     QUrl localUrl(url.toLocalFile());
     QFileInfo file(localUrl.path());
     if (url.isLocalFile() && file.isDir()) {
-            shareDir(localUrl);
-        } else if (url.isLocalFile()) {
-            shareFile(localUrl, open);
-        } else {
-            NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
-            packet.set<QString>(QStringLiteral("url"), url.toString());
-            sendPacket(packet);
-
+        shareDir(localUrl);
+    } else if (url.isLocalFile()) {
+        shareFile(localUrl, open);
+    } else {
+        NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
+        packet.set<QString>(QStringLiteral("url"), url.toString());
+        sendPacket(packet);
     }
 }
 
