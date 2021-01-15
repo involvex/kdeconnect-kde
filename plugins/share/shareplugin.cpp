@@ -249,7 +249,7 @@ void SharePlugin::shareUrl(const QUrl& url, bool open)
 {
     QUrl localUrl(url.toLocalFile());
     QFileInfo file(localUrl.path());
-    if(url.isLocalFile() && file.isDir()) {
+    if (url.isLocalFile() && file.isDir()) {
             shareDir(localUrl);
         } else if(url.isLocalFile()) {
             shareFile(localUrl, open);
