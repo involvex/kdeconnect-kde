@@ -49,7 +49,7 @@ QUrl SharePlugin::destinationDir() const
     bool ret = job->exec();
     if (!ret) {
         qWarning() << "couldn't create " << dir;
-        qDebug()<<job->errorText();
+        qDebug() << job->errorText();
     }
 
     return dir;
