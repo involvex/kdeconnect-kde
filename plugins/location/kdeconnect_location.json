@@ -1,0 +1,22 @@
+{
+    "$schema": "../kdeconnect.schema.json",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "shatz.dan@gmail.com",
+                "Name": "Daniels Šatcs"
+            }
+        ],
+        "Description": "Retrieve location info from your phone's GPS.",
+        "EnabledByDefault": true,
+        "Icon": "media-playback-start",
+        "License": "GPL",
+        "Name": "Location"
+    },
+    "X-KdeConnect-OutgoingPacketType": [
+        "kdeconnect.location"
+    ],
+    "X-KdeConnect-SupportedPacketType": [
+        "kdeconnect.location"
+    ]
+}
