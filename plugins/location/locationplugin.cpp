@@ -12,10 +12,11 @@
 #include <QDBusConnection>
 #include <QDebug>
 
+#include "socketworker.h"
+#include <QThread>
 #include <core/daemon.h>
 #include <core/device.h>
 #include <sys/socket.h>
-#include "socketworker.h"
 
 #include "plugin_location_debug.h"
 
@@ -24,7 +25,7 @@ K_PLUGIN_CLASS_WITH_JSON(LocationPlugin, "kdeconnect_location.json")
 LocationPlugin::LocationPlugin(QObject *parent, const QVariantList &args):
     KdeConnectPlugin(parent, args)
 {
-    m_socketWorker = new SocketWorker();
+    m_socketWorker = new SocketWorker(this->device()->id());
     m_thread = new QThread();
     m_socketWorker->moveToThread(m_thread);
     connect(m_thread, &QThread::started, m_socketWorker, &SocketWorker::process);

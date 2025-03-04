@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include "generated/systeminterfaces/geoclueroot.h"
-#include "generated/systeminterfaces/geoclueposition.h"
 #include "socketworker.h"
 
 #include <core/kdeconnectplugin.h>

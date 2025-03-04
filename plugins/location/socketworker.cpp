@@ -2,17 +2,16 @@
 // Created by dshatz on 25.17.2.
 //
 
-
 #include "socketworker.h"
-#include "QLocalSocket"
-#include "QTime"
-#include "QFile"
 #include "QDir"
+#include "QFile"
 #include "QLocalServer"
 #include "plugin_location_debug.h"
+#include <QLocalSocket>
+#include <QStandardPaths>
+#include <cstdlib>
 #include <pwd.h>
 #include <sys/stat.h>
-#include <cstdlib>
 
 SocketWorker::SocketWorker(): QObject() {
 
@@ -24,26 +23,22 @@ SocketWorker::~SocketWorker() {
 
 void SocketWorker::process() {
     m_localServer = new QLocalServer(this);
-    const char* homeDir = std::getenv("HOME");
-    QString dirPath = QStringLiteral("/usr/share/kdeconnect/");
-    QDir dir(dirPath);
-    if (dir.mkpath(QStringLiteral("."))) {
-        auto name = dirPath + QStringLiteral("gps.sock");
-        QFile socketFile(name);
-        if (socketFile.exists()) {
-            socketFile.remove();
-        }
-        qWarning(KDECONNECT_PLUGIN_LOCATION) << "Using socket file: " << socketFile.fileName();
-        if (!m_localServer->listen(name)) {
-            qFatal() << m_localServer->errorString();
-            qFatal("Failed to listen on socket server");
-            exit(1);
-        } else {
-            qWarning() << m_localServer->fullServerName();
-        }
-        connect(m_localServer, SIGNAL(newConnection()), this, SLOT(slotNewConnection()));
-        socketFile.setPermissions(QFile::ReadOther | QFile::WriteOther);
+    QString sockPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    QDir sockDir = QDir(sockPath);
+    QFile socketFile = sockDir.filePath(QStringLiteral("kdeconnect-NEMA-") + this->deviceId + QStringLiteral(".sock"));
+    if (socketFile.exists()) {
+        socketFile.remove();
     }
+    qDebug() << "Using socket file: " << socketFile.fileName();
+    if (!m_localServer->listen(socketFile.fileName())) {
+        qFatal() << m_localServer->errorString();
+        qFatal("Failed to listen on socket server");
+        exit(1);
+    } else {
+        qWarning() << m_localServer->fullServerName();
+    }
+    connect(m_localServer, SIGNAL(newConnection()), this, SLOT(slotNewConnection()));
+    socketFile.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ReadOther | QFile::WriteOther);
 }
 
 void SocketWorker::slotNewConnection() {
