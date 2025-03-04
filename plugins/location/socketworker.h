@@ -1,10 +1,13 @@
+/**
+ * SPDX-FileCopyrightText: 2025 Daniels Šatcs <dev@dshatz.com>
+ *
+ * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+ */
+
 #include "QLocalServer"
 #include "QObject"
 
 #include <device.h>
-//
-// Created by dshatz on 25.17.2.
-//
 
 #ifndef SOCKETWORKER_H
 #define SOCKETWORKER_H
@@ -26,10 +29,11 @@ public Q_SLOTS:
     void slotDisconnected();
     void sendToCurrentClient(QString string);
 Q_SIGNALS:
-        void finished();
-        void startedListening();
-        void stoppedListening();
-        void error(QString err);
+    void finished();
+    void startedListening();
+    void stoppedListening();
+    void error(QString err);
+
 private:
     // add your variables here
     QLocalServer *m_localServer;

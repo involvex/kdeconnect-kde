@@ -1,6 +1,8 @@
-//
-// Created by dshatz on 25.17.2.
-//
+/**
+ * SPDX-FileCopyrightText: 2025 Daniels Šatcs <dev@dshatz.com>
+ *
+ * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+ */
 
 #include "socketworker.h"
 #include "QDir"
