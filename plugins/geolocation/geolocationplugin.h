@@ -9,17 +9,18 @@
 #include "socketworker.h"
 
 #include <core/kdeconnectplugin.h>
-#define PACKET_TYPE_LOCATION QStringLiteral("kdeconnect.location")
+#define PACKET_TYPE_LOCATION_REQUEST QStringLiteral("kdeconnect.geolocation.request")
+#define PACKET_TYPE_LOCATION_NMEA QStringLiteral("kdeconnect.geolocation.nmea")
 
-class LocationPlugin : public KdeConnectPlugin
+class GeolocationPlugin : public KdeConnectPlugin
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "org.kde.kdeconnect.device.location")
+    Q_CLASSINFO("D-Bus Interface", "org.kde.kdeconnect.device.geolocation")
 
 public:
     using KdeConnectPlugin::KdeConnectPlugin;
-    explicit LocationPlugin(QObject *parent, const QVariantList &args);
-    ~LocationPlugin();
+    explicit GeolocationPlugin(QObject *parent, const QVariantList &args);
+    ~GeolocationPlugin();
     void receivePacket(const NetworkPacket &np) override;
     QString dbusPath() const override;
 public Q_SLOTS:
@@ -27,7 +28,6 @@ public Q_SLOTS:
     void consumerDisconnected();
 Q_SIGNALS:
     void onDataReceived(const QString data);
-
 
 private:
     SocketWorker *m_socketWorker = nullptr;

@@ -12,8 +12,8 @@
 #ifndef SOCKETWORKER_H
 #define SOCKETWORKER_H
 
-
-class SocketWorker : public QObject {
+class SocketWorker : public QObject
+{
     Q_OBJECT
 public:
     SocketWorker();
@@ -40,8 +40,7 @@ private:
     QLocalSocket *m_socket = nullptr;
     QString deviceId;
 
-    void sendToClient(QLocalSocket* localSocket, const QString& string);
+    void sendToClient(QLocalSocket *localSocket, const QString &string);
 };
 
-
-#endif //SOCKETWORKER_H
+#endif // SOCKETWORKER_H

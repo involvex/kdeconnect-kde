@@ -3,20 +3,20 @@
     "KPlugin": {
         "Authors": [
             {
-                "Email": "shatz.dan@gmail.com",
+                "Email": "dev@dshatz.com",
                 "Name": "Daniels Šatcs"
             }
         ],
-        "Description": "Retrieve location info from your phone's GPS.",
+        "Description": "Share geolocation data between your connected devices.",
         "EnabledByDefault": true,
         "Icon": "media-playback-start",
         "License": "GPL",
-        "Name": "Location"
+        "Name": "Geolocation"
     },
     "X-KdeConnect-OutgoingPacketType": [
-        "kdeconnect.location"
+        "kdeconnect.geolocation.request"
     ],
     "X-KdeConnect-SupportedPacketType": [
-        "kdeconnect.location"
+        "kdeconnect.geolocation.nmea"
     ]
 }

@@ -8,22 +8,24 @@
 #include "QDir"
 #include "QFile"
 #include "QLocalServer"
-#include "plugin_location_debug.h"
+#include "plugin_geolocation_debug.h"
 #include <QLocalSocket>
 #include <QStandardPaths>
 #include <cstdlib>
 #include <pwd.h>
 #include <sys/stat.h>
 
-SocketWorker::SocketWorker(): QObject() {
-
+SocketWorker::SocketWorker()
+{
 }
 
-SocketWorker::~SocketWorker() {
+SocketWorker::~SocketWorker()
+{
     m_localServer->close();
 }
 
-void SocketWorker::process() {
+void SocketWorker::process()
+{
     m_localServer = new QLocalServer(this);
     QString sockPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
     QDir sockDir = QDir(sockPath);
@@ -43,7 +45,8 @@ void SocketWorker::process() {
     socketFile.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ReadOther | QFile::WriteOther);
 }
 
-void SocketWorker::slotNewConnection() {
+void SocketWorker::slotNewConnection()
+{
     qWarning() << "Incoming connection";
     if (m_socket != nullptr && m_socket->isOpen()) {
         m_socket->disconnectFromServer();
@@ -56,23 +59,23 @@ void SocketWorker::slotNewConnection() {
         connect(m_socket, SIGNAL(disconnected()), this, SLOT(slotDisconnected()));
         this->startedListening();
     }
-
 }
 
-void SocketWorker::sendToCurrentClient(const QString string) {
+void SocketWorker::sendToCurrentClient(const QString string)
+{
     if (m_socket != nullptr && m_socket->isWritable()) {
         sendToClient(m_socket, string);
     }
 }
 
-void SocketWorker::slotDisconnected() {
+void SocketWorker::slotDisconnected()
+{
     disconnect(m_socket, SIGNAL(disconnected()), this, SLOT(slotDisconnected()));
     this->stoppedListening();
-//    m_socket->deleteLater();
     qWarning() << "Connection closed";
 }
 
-void SocketWorker::sendToClient(QLocalSocket* localSocket, const QString& string)
+void SocketWorker::sendToClient(QLocalSocket *localSocket, const QString &string)
 {
     localSocket->write(string.toLatin1());
 }

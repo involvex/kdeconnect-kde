@@ -16,7 +16,7 @@ endif()
 
 if(NOT WIN32 AND NOT APPLE)
     add_subdirectory(bigscreen)
-    add_subdirectory(location)
+    add_subdirectory(geolocation)
 endif()
 
 add_subdirectory(presenter)
