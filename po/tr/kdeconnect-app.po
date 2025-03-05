@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdeconnect-kde\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2025-01-18 00:41+0000\n"
-"PO-Revision-Date: 2025-01-18 13:19+0300\n"
+"POT-Creation-Date: 2025-03-04 00:40+0000\n"
+"PO-Revision-Date: 2025-02-27 13:55+0300\n"
 "Last-Translator: Emir SARI <emir_sari@icloud.com>\n"
 "Language-Team: Turkish <kde-l10n-tr@kde.org>\n"
 "Language: tr\n"
@@ -70,84 +70,80 @@ msgstr "Ping Gönder"
 msgid "Plugin Settings"
 msgstr "Eklenti Ayarları"
 
-#: qml/DevicePage.qml:58
+#: qml/DevicePage.qml:62
 #, kde-format
 msgctxt "@title:group device page section header"
 msgid "Actions"
 msgstr "Eylemler"
 
-#: qml/DevicePage.qml:60
+#: qml/DevicePage.qml:64
 #, kde-format
 msgctxt "@title:group device page section header"
 msgid "Controls"
 msgstr "Denetimler"
 
-#: qml/DevicePage.qml:74
+#: qml/DevicePage.qml:94
 #, kde-format
 msgid "Multimedia control"
 msgstr "Çoklu ortam denetimi"
 
-#: qml/DevicePage.qml:82
+#: qml/DevicePage.qml:102
 #, kde-format
 msgid "Remote input"
 msgstr "Uzaktan giriş"
 
-#: qml/DevicePage.qml:90 qml/runcommand.qml:16
+#: qml/DevicePage.qml:110 qml/runcommand.qml:16
 #, kde-format
 msgid "Run command"
 msgstr "Komut çalıştır"
 
-#: qml/DevicePage.qml:98 qml/presentationRemote.qml:15
+#: qml/DevicePage.qml:118 qml/presentationRemote.qml:15
 #, kde-format
 msgid "Presentation Remote"
 msgstr "Sunum Uzaktan Kumandası"
 
-#: qml/DevicePage.qml:106 qml/volume.qml:16
+#: qml/DevicePage.qml:126 qml/volume.qml:16
 #, kde-format
 msgid "Volume control"
 msgstr "Ses denetimi"
 
-#: qml/DevicePage.qml:116 qml/mousepad.qml:44
+#: qml/DevicePage.qml:136 qml/mousepad.qml:44
 #, kde-format
 msgid "Lock"
 msgstr "Kilitle"
 
-#: qml/DevicePage.qml:116
+#: qml/DevicePage.qml:136
 #, kde-format
 msgid "Unlock"
 msgstr "Kilidini aç"
 
-#: qml/DevicePage.qml:124
+#: qml/DevicePage.qml:144
 #, kde-format
 msgid "Find Device"
 msgstr "Aygıt Bul"
 
-#: qml/DevicePage.qml:132
+#: qml/DevicePage.qml:152
 #, kde-format
 msgid "Send Clipboard"
 msgstr "Pano Gönder"
 
-#: qml/DevicePage.qml:139
+#: qml/DevicePage.qml:159
 #, kde-format
 msgid "Share File"
 msgstr "Dosya Paylaş"
 
-#: qml/DevicePage.qml:149
+#: qml/DevicePage.qml:169
 #, kde-format
-msgid ""
-"This device is not paired.\n"
-"Key: %1"
-msgstr ""
-"Bu aygıt eşlenmemiş\n"
-"Anahtar: %1"
+msgid "This device is not paired."
+msgstr "Bu aygıt eşlenmemiş."
 
-#: qml/DevicePage.qml:153
+#: qml/DevicePage.qml:173
 #, kde-format
 msgctxt "Request pairing with a given device"
 msgid "Pair"
 msgstr "Eşleştir"
 
-#: qml/DevicePage.qml:160 qml/DevicePage.qml:169
+#: qml/DevicePage.qml:180 qml/DevicePage.qml:189
 #, kde-format
 msgid ""
 "Pair requested\n"
@@ -156,22 +152,22 @@ msgstr ""
 "Eşleşme isteği\n"
 "Anahtar: "
 
-#: qml/DevicePage.qml:175
+#: qml/DevicePage.qml:195
 #, kde-format
 msgid "Accept"
 msgstr "Kabul et"
 
-#: qml/DevicePage.qml:181
+#: qml/DevicePage.qml:201
 #, kde-format
 msgid "Reject"
 msgstr "Reddet"
 
-#: qml/DevicePage.qml:192
+#: qml/DevicePage.qml:212
 #, kde-format
 msgid "This device is not reachable"
 msgstr "Bu aygıt erişilebilir değil"
 
-#: qml/DevicePage.qml:200
+#: qml/DevicePage.qml:220
 #, kde-format
 msgid "Please choose a file"
 msgstr "Lütfen bir dosya seçin"
@@ -187,27 +183,33 @@ msgctxt "@action:button"
 msgid "Refresh"
 msgstr "Yenile"
 
-#: qml/Main.qml:102
+#: qml/Main.qml:76
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Refresh Devices"
+msgstr "Aygıtları Yenile"
+
+#: qml/Main.qml:106
 #, kde-format
 msgid "Remembered"
 msgstr "Anımsanıyor"
 
-#: qml/Main.qml:104
+#: qml/Main.qml:108
 #, kde-format
 msgid "Available"
 msgstr "Kullanılabilir"
 
-#: qml/Main.qml:106
+#: qml/Main.qml:110
 #, kde-format
 msgid "Connected"
 msgstr "Bağlı"
 
-#: qml/Main.qml:111
+#: qml/Main.qml:115
 #, kde-format
 msgid "No devices found"
 msgstr "Hiçbir aygıt bulunamadı"
 
-#: qml/Main.qml:171 qml/Main.qml:180
+#: qml/Main.qml:187 qml/Main.qml:196
 #, kde-format
 msgid "Settings"
 msgstr "Ayarlar"
@@ -217,12 +219,30 @@ msgstr "Ayarlar"
 msgid "Remote Control"
 msgstr "Uzaktan Kumanda"
 
-#: qml/mousepad.qml:59
+#: qml/mousepad.qml:60
 #, kde-format
 msgid "Press %1 or the left and right mouse buttons at the same time to unlock"
 msgstr ""
 "Kilidi açmak için %1 düğmesine veya sol ve sağ fare düğmelerine aynı anda "
 "basın"
+
+#: qml/mousepad.qml:211
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Left Click"
+msgstr "Sol Tık"
+
+#: qml/mousepad.qml:217
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Middle Click"
+msgstr "Orta Tık"
+
+#: qml/mousepad.qml:223
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Right Click"
+msgstr "Sağ Tık"
 
 #: qml/mpris.qml:20
 #, kde-format
@@ -234,12 +254,12 @@ msgstr "Çoklu Ortam Denetimleri"
 msgid "No players available"
 msgstr "Oynatıcı bulunamadı"
 
-#: qml/mpris.qml:108
+#: qml/mpris.qml:109
 #, kde-format
 msgid "%1 - %2"
 msgstr "%1 — %2"
 
-#: qml/PluginSettings.qml:103
+#: qml/PluginSettings.qml:116
 #, kde-format
 msgid "Configure plugin"
 msgstr "Eklentiyi Yapılandır"

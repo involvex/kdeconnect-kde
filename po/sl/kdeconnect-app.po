@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdeconnect-kde\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2025-01-18 00:41+0000\n"
-"PO-Revision-Date: 2025-01-18 08:24+0100\n"
+"POT-Creation-Date: 2025-03-04 00:40+0000\n"
+"PO-Revision-Date: 2025-02-27 07:39+0100\n"
 "Last-Translator: Matjaž Jeran <matjaz.jeran@amis.net>\n"
 "Language-Team: Slovenian <lugos-slo@lugos.si>\n"
 "Language: sl\n"
@@ -70,84 +70,80 @@ msgstr "Pošlji ping"
 msgid "Plugin Settings"
 msgstr "Nastavitve vtičnika"
 
-#: qml/DevicePage.qml:58
+#: qml/DevicePage.qml:62
 #, kde-format
 msgctxt "@title:group device page section header"
 msgid "Actions"
 msgstr "Dejavnosti"
 
-#: qml/DevicePage.qml:60
+#: qml/DevicePage.qml:64
 #, kde-format
 msgctxt "@title:group device page section header"
 msgid "Controls"
 msgstr "Nadzor"
 
-#: qml/DevicePage.qml:74
+#: qml/DevicePage.qml:94
 #, kde-format
 msgid "Multimedia control"
 msgstr "Nadzor večpredstavnosti"
 
-#: qml/DevicePage.qml:82
+#: qml/DevicePage.qml:102
 #, kde-format
 msgid "Remote input"
 msgstr "Oddaljeni input"
 
-#: qml/DevicePage.qml:90 qml/runcommand.qml:16
+#: qml/DevicePage.qml:110 qml/runcommand.qml:16
 #, kde-format
 msgid "Run command"
 msgstr "Zaženi ukaz"
 
-#: qml/DevicePage.qml:98 qml/presentationRemote.qml:15
+#: qml/DevicePage.qml:118 qml/presentationRemote.qml:15
 #, kde-format
 msgid "Presentation Remote"
 msgstr "Oddaljena predstavitev"
 
-#: qml/DevicePage.qml:106 qml/volume.qml:16
+#: qml/DevicePage.qml:126 qml/volume.qml:16
 #, kde-format
 msgid "Volume control"
 msgstr "Nadzor glasnosti"
 
-#: qml/DevicePage.qml:116 qml/mousepad.qml:44
+#: qml/DevicePage.qml:136 qml/mousepad.qml:44
 #, kde-format
 msgid "Lock"
 msgstr "Zakleni"
 
-#: qml/DevicePage.qml:116
+#: qml/DevicePage.qml:136
 #, kde-format
 msgid "Unlock"
 msgstr "Odkleni"
 
-#: qml/DevicePage.qml:124
+#: qml/DevicePage.qml:144
 #, kde-format
 msgid "Find Device"
 msgstr "Poišči napravo"
 
-#: qml/DevicePage.qml:132
+#: qml/DevicePage.qml:152
 #, kde-format
 msgid "Send Clipboard"
 msgstr "Pošlji odložišče"
 
-#: qml/DevicePage.qml:139
+#: qml/DevicePage.qml:159
 #, kde-format
 msgid "Share File"
 msgstr "Deli datoteko"
 
-#: qml/DevicePage.qml:149
+#: qml/DevicePage.qml:169
 #, kde-format
-msgid ""
-"This device is not paired.\n"
-"Key: %1"
-msgstr ""
-"Ta naprava ni uparjena.\n"
-"Ključ: %1"
+msgid "This device is not paired."
+msgstr "Ta naprava ni uparjena."
 
-#: qml/DevicePage.qml:153
+#: qml/DevicePage.qml:173
 #, kde-format
 msgctxt "Request pairing with a given device"
 msgid "Pair"
 msgstr "Upari"
 
-#: qml/DevicePage.qml:160 qml/DevicePage.qml:169
+#: qml/DevicePage.qml:180 qml/DevicePage.qml:189
 #, kde-format
 msgid ""
 "Pair requested\n"
@@ -156,22 +152,22 @@ msgstr ""
 "Zahtevan par\n"
 "Ključ: "
 
-#: qml/DevicePage.qml:175
+#: qml/DevicePage.qml:195
 #, kde-format
 msgid "Accept"
 msgstr "Sprejmi"
 
-#: qml/DevicePage.qml:181
+#: qml/DevicePage.qml:201
 #, kde-format
 msgid "Reject"
 msgstr "Zavrni"
 
-#: qml/DevicePage.qml:192
+#: qml/DevicePage.qml:212
 #, kde-format
 msgid "This device is not reachable"
 msgstr "Ta naprava ni dosegljiva"
 
-#: qml/DevicePage.qml:200
+#: qml/DevicePage.qml:220
 #, kde-format
 msgid "Please choose a file"
 msgstr "Izberite datoteko"
@@ -187,27 +183,33 @@ msgctxt "@action:button"
 msgid "Refresh"
 msgstr "Osveži"
 
-#: qml/Main.qml:102
+#: qml/Main.qml:76
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Refresh Devices"
+msgstr "Osveži naprave"
+
+#: qml/Main.qml:106
 #, kde-format
 msgid "Remembered"
 msgstr "Zapomnjena"
 
-#: qml/Main.qml:104
+#: qml/Main.qml:108
 #, kde-format
 msgid "Available"
 msgstr "Na voljo"
 
-#: qml/Main.qml:106
+#: qml/Main.qml:110
 #, kde-format
 msgid "Connected"
 msgstr "Povezana"
 
-#: qml/Main.qml:111
+#: qml/Main.qml:115
 #, kde-format
 msgid "No devices found"
 msgstr "Ni najdenih naprav"
 
-#: qml/Main.qml:171 qml/Main.qml:180
+#: qml/Main.qml:187 qml/Main.qml:196
 #, kde-format
 msgid "Settings"
 msgstr "Nastavitve"
@@ -217,10 +219,28 @@ msgstr "Nastavitve"
 msgid "Remote Control"
 msgstr "Oddaljen nadzor"
 
-#: qml/mousepad.qml:59
+#: qml/mousepad.qml:60
 #, kde-format
 msgid "Press %1 or the left and right mouse buttons at the same time to unlock"
 msgstr "Pritisnite %1 ali sočasno levi in desni gumb miške, da odklenete"
+
+#: qml/mousepad.qml:211
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Left Click"
+msgstr "Levi klik"
+
+#: qml/mousepad.qml:217
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Middle Click"
+msgstr "Srednji klik"
+
+#: qml/mousepad.qml:223
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Right Click"
+msgstr "Desni klik"
 
 #: qml/mpris.qml:20
 #, kde-format
@@ -232,12 +252,12 @@ msgstr "Nadzor večpredstavnosti"
 msgid "No players available"
 msgstr "Ni na voljo predvajalnikov"
 
-#: qml/mpris.qml:108
+#: qml/mpris.qml:109
 #, kde-format
 msgid "%1 - %2"
 msgstr "%1 - %2"
 
-#: qml/PluginSettings.qml:103
+#: qml/PluginSettings.qml:116
 #, kde-format
 msgid "Configure plugin"
 msgstr "Konfiguriraj vtičnik"

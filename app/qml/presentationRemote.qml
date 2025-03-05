@@ -33,13 +33,16 @@ Kirigami.Page
         RowLayout {
             Layout.fillWidth: true
             Button {
+                focus: true
                 Layout.fillWidth: true
                 icon.name: "media-skip-backward"
+                Accessible.name: "Previous Slide"
                 onClicked: mousepad.pluginInterface.sendKeyPress("p");
             }
             Button {
                 Layout.fillWidth: true
                 icon.name: "media-skip-forward"
+                Accessible.name: "Next Slide"
                 onClicked: mousepad.pluginInterface.sendKeyPress("n");
             }
         }

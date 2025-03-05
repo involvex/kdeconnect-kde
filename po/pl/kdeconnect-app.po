@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdeconnect-kde\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2025-01-18 00:41+0000\n"
+"POT-Creation-Date: 2025-03-04 00:40+0000\n"
 "PO-Revision-Date: 2025-02-01 12:49+0100\n"
 "Last-Translator: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>\n"
 "Language-Team: Polish <kde-i18n-doc@kde.org>\n"
@@ -70,84 +70,85 @@ msgstr "Wyślij ping"
 msgid "Plugin Settings"
 msgstr "Ustawienia wtyczki"
 
-#: qml/DevicePage.qml:58
+#: qml/DevicePage.qml:62
 #, kde-format
 msgctxt "@title:group device page section header"
 msgid "Actions"
 msgstr "Działania"
 
-#: qml/DevicePage.qml:60
+#: qml/DevicePage.qml:64
 #, kde-format
 msgctxt "@title:group device page section header"
 msgid "Controls"
 msgstr "Obsługa"
 
-#: qml/DevicePage.qml:74
+#: qml/DevicePage.qml:94
 #, kde-format
 msgid "Multimedia control"
 msgstr "Sterowanie odtwarzaczami"
 
-#: qml/DevicePage.qml:82
+#: qml/DevicePage.qml:102
 #, kde-format
 msgid "Remote input"
 msgstr "Zdalna obsługa"
 
-#: qml/DevicePage.qml:90 qml/runcommand.qml:16
+#: qml/DevicePage.qml:110 qml/runcommand.qml:16
 #, kde-format
 msgid "Run command"
 msgstr "Wykonaj polecenie"
 
-#: qml/DevicePage.qml:98 qml/presentationRemote.qml:15
+#: qml/DevicePage.qml:118 qml/presentationRemote.qml:15
 #, kde-format
 msgid "Presentation Remote"
 msgstr "Obsługa prezentacji"
 
-#: qml/DevicePage.qml:106 qml/volume.qml:16
+#: qml/DevicePage.qml:126 qml/volume.qml:16
 #, kde-format
 msgid "Volume control"
 msgstr "Sterowanie głośnością"
 
-#: qml/DevicePage.qml:116 qml/mousepad.qml:44
+#: qml/DevicePage.qml:136 qml/mousepad.qml:44
 #, kde-format
 msgid "Lock"
 msgstr "Zablokuj"
 
-#: qml/DevicePage.qml:116
+#: qml/DevicePage.qml:136
 #, kde-format
 msgid "Unlock"
 msgstr "Odblokuj"
 
-#: qml/DevicePage.qml:124
+#: qml/DevicePage.qml:144
 #, kde-format
 msgid "Find Device"
 msgstr "Znajdź urządzenie"
 
-#: qml/DevicePage.qml:132
+#: qml/DevicePage.qml:152
 #, kde-format
 msgid "Send Clipboard"
 msgstr "Wysyłanie schowka"
 
-#: qml/DevicePage.qml:139
+#: qml/DevicePage.qml:159
 #, kde-format
 msgid "Share File"
 msgstr "Udostępnij plik"
 
-#: qml/DevicePage.qml:149
-#, kde-format
-msgid ""
-"This device is not paired.\n"
-"Key: %1"
+#: qml/DevicePage.qml:169
+#, fuzzy, kde-format
+#| msgid ""
+#| "This device is not paired.\n"
+#| "Key: %1"
+msgid "This device is not paired."
 msgstr ""
 "To urządzenie nie jest sparowane.\n"
 "Klucz: %1"
 
-#: qml/DevicePage.qml:153
+#: qml/DevicePage.qml:173
 #, kde-format
 msgctxt "Request pairing with a given device"
 msgid "Pair"
 msgstr "Sparuj"
 
-#: qml/DevicePage.qml:160 qml/DevicePage.qml:169
+#: qml/DevicePage.qml:180 qml/DevicePage.qml:189
 #, kde-format
 msgid ""
 "Pair requested\n"
@@ -156,22 +157,22 @@ msgstr ""
 "Zażądano parowania\n"
 "Klucz: "
 
-#: qml/DevicePage.qml:175
+#: qml/DevicePage.qml:195
 #, kde-format
 msgid "Accept"
 msgstr "Przyjmij"
 
-#: qml/DevicePage.qml:181
+#: qml/DevicePage.qml:201
 #, kde-format
 msgid "Reject"
 msgstr "Odrzuć"
 
-#: qml/DevicePage.qml:192
+#: qml/DevicePage.qml:212
 #, kde-format
 msgid "This device is not reachable"
 msgstr "To urządzenie jest nieosiągalne"
 
-#: qml/DevicePage.qml:200
+#: qml/DevicePage.qml:220
 #, kde-format
 msgid "Please choose a file"
 msgstr "Wybierz plik"
@@ -187,27 +188,34 @@ msgctxt "@action:button"
 msgid "Refresh"
 msgstr "Odśwież"
 
-#: qml/Main.qml:102
+#: qml/Main.qml:76
+#, fuzzy, kde-format
+#| msgid "Devices"
+msgctxt "@action:button accessible"
+msgid "Refresh Devices"
+msgstr "Urządzenia"
+
+#: qml/Main.qml:106
 #, kde-format
 msgid "Remembered"
 msgstr "Zapamiętane"
 
-#: qml/Main.qml:104
+#: qml/Main.qml:108
 #, kde-format
 msgid "Available"
 msgstr "Dostępne"
 
-#: qml/Main.qml:106
+#: qml/Main.qml:110
 #, kde-format
 msgid "Connected"
 msgstr "Podłączone"
 
-#: qml/Main.qml:111
+#: qml/Main.qml:115
 #, kde-format
 msgid "No devices found"
 msgstr "Nie znaleziono żadnych urządzeń"
 
-#: qml/Main.qml:171 qml/Main.qml:180
+#: qml/Main.qml:187 qml/Main.qml:196
 #, kde-format
 msgid "Settings"
 msgstr "Ustawienia"
@@ -217,12 +225,30 @@ msgstr "Ustawienia"
 msgid "Remote Control"
 msgstr "Zdalne sterowanie"
 
-#: qml/mousepad.qml:59
+#: qml/mousepad.qml:60
 #, kde-format
 msgid "Press %1 or the left and right mouse buttons at the same time to unlock"
 msgstr ""
 "Naciśnij %1 lub lewy i prawy przycisk myszy w tym samym czasie, aby "
 "odblokować"
+
+#: qml/mousepad.qml:211
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Left Click"
+msgstr ""
+
+#: qml/mousepad.qml:217
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Middle Click"
+msgstr ""
+
+#: qml/mousepad.qml:223
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Right Click"
+msgstr ""
 
 #: qml/mpris.qml:20
 #, kde-format
@@ -234,12 +260,12 @@ msgstr "Sterowanie odtwarzaczem"
 msgid "No players available"
 msgstr "Nie znaleziono żadnego odtwarzacza"
 
-#: qml/mpris.qml:108
+#: qml/mpris.qml:109
 #, kde-format
 msgid "%1 - %2"
 msgstr "%1 - %2"
 
-#: qml/PluginSettings.qml:103
+#: qml/PluginSettings.qml:116
 #, kde-format
 msgid "Configure plugin"
 msgstr "Ustawienia wtyczki"

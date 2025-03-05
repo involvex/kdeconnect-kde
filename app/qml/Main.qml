@@ -73,6 +73,7 @@ Kirigami.ApplicationWindow {
                     QQC2.ToolButton {
                         text: i18nc("@action:button", "Refresh")
                         icon.name: 'view-refresh-symbolic'
+                        Accessible.name: i18nc("@action:button accessible", "Refresh Devices")
 
                         QQC2.ToolTip.text: text
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -92,6 +93,9 @@ Kirigami.ApplicationWindow {
                     id: devices
                     Layout.fillWidth: true
                     clip: true
+                    activeFocusOnTab: true
+                    keyNavigationEnabled: true
+                    Accessible.role: Accessible.List
 
                     section {
                         property: "status"
@@ -120,9 +124,21 @@ Kirigami.ApplicationWindow {
                     delegate: QQC2.ItemDelegate {
                         id: delegate
                         icon.name: iconName
-                        text: model.name
+                        text: Kirigami.MnemonicData.richTextLabel
+                        Accessible.name: Kirigami.MnemonicData.plainTextLabel ?? model.name // fallback needed for KF < 6.12
                         width: ListView.view.width
                         highlighted: false
+                        Accessible.role: Accessible.PageTab
+                        Accessible.description: toolTip
+
+                        Kirigami.MnemonicData.enabled: enabled && visible
+                        Kirigami.MnemonicData.controlType: Kirigami.MnemonicData.MenuItem
+                        Kirigami.MnemonicData.label: model.name
+
+                        Shortcut {
+                            sequence: delegate.Kirigami.MnemonicData.sequence
+                            onActivated: clicked()
+                        }
 
                         contentItem: Kirigami.IconTitleSubtitle {
                             title: delegate.text
@@ -195,4 +211,6 @@ Kirigami.ApplicationWindow {
             pageStack.removePage(pageStack.currentIndex)
         }
     }
+
+    Component.onCompleted: devices.forceActiveFocus()
 }

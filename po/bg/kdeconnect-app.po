@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdeconnect-kde\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2025-01-18 00:41+0000\n"
-"PO-Revision-Date: 2025-01-21 20:16+0100\n"
+"POT-Creation-Date: 2025-03-04 00:40+0000\n"
+"PO-Revision-Date: 2025-02-24 21:10+0100\n"
 "Last-Translator: Mincho Kondarev <mkondarev@yahoo.de>\n"
 "Language-Team: Bulgarian <kde-i18n-doc@kde.org>\n"
 "Language: bg\n"
@@ -69,84 +69,80 @@ msgstr "Изпращане на сигнал"
 msgid "Plugin Settings"
 msgstr "Настройки на приставки"
 
-#: qml/DevicePage.qml:58
+#: qml/DevicePage.qml:62
 #, kde-format
 msgctxt "@title:group device page section header"
 msgid "Actions"
 msgstr "Действия"
 
-#: qml/DevicePage.qml:60
+#: qml/DevicePage.qml:64
 #, kde-format
 msgctxt "@title:group device page section header"
 msgid "Controls"
 msgstr "Контроли"
 
-#: qml/DevicePage.qml:74
+#: qml/DevicePage.qml:94
 #, kde-format
 msgid "Multimedia control"
 msgstr "Мултимедиен контрол"
 
-#: qml/DevicePage.qml:82
+#: qml/DevicePage.qml:102
 #, kde-format
 msgid "Remote input"
 msgstr "Отдалечен вход"
 
-#: qml/DevicePage.qml:90 qml/runcommand.qml:16
+#: qml/DevicePage.qml:110 qml/runcommand.qml:16
 #, kde-format
 msgid "Run command"
 msgstr "Изпълняване на команда"
 
-#: qml/DevicePage.qml:98 qml/presentationRemote.qml:15
+#: qml/DevicePage.qml:118 qml/presentationRemote.qml:15
 #, kde-format
 msgid "Presentation Remote"
 msgstr "Отдалечена презентация"
 
-#: qml/DevicePage.qml:106 qml/volume.qml:16
+#: qml/DevicePage.qml:126 qml/volume.qml:16
 #, kde-format
 msgid "Volume control"
 msgstr "Контрол на звука"
 
-#: qml/DevicePage.qml:116 qml/mousepad.qml:44
+#: qml/DevicePage.qml:136 qml/mousepad.qml:44
 #, kde-format
 msgid "Lock"
 msgstr "Заключване"
 
-#: qml/DevicePage.qml:116
+#: qml/DevicePage.qml:136
 #, kde-format
 msgid "Unlock"
 msgstr "Отключване"
 
-#: qml/DevicePage.qml:124
+#: qml/DevicePage.qml:144
 #, kde-format
 msgid "Find Device"
 msgstr "Търсене на устройство"
 
-#: qml/DevicePage.qml:132
+#: qml/DevicePage.qml:152
 #, kde-format
 msgid "Send Clipboard"
 msgstr "Изпращане на клипборда"
 
-#: qml/DevicePage.qml:139
+#: qml/DevicePage.qml:159
 #, kde-format
 msgid "Share File"
 msgstr "Споделяне на файл"
 
-#: qml/DevicePage.qml:149
+#: qml/DevicePage.qml:169
 #, kde-format
-msgid ""
-"This device is not paired.\n"
-"Key: %1"
-msgstr ""
-"Устройството не е сдвоено.\n"
-"Ключ: %1"
+msgid "This device is not paired."
+msgstr "Устройството не е сдвоено"
 
-#: qml/DevicePage.qml:153
+#: qml/DevicePage.qml:173
 #, kde-format
 msgctxt "Request pairing with a given device"
 msgid "Pair"
 msgstr "Сдвояване"
 
-#: qml/DevicePage.qml:160 qml/DevicePage.qml:169
+#: qml/DevicePage.qml:180 qml/DevicePage.qml:189
 #, kde-format
 msgid ""
 "Pair requested\n"
@@ -155,22 +151,22 @@ msgstr ""
 "Запитване за сдвояване\n"
 "Ключ: "
 
-#: qml/DevicePage.qml:175
+#: qml/DevicePage.qml:195
 #, kde-format
 msgid "Accept"
 msgstr "Приемане"
 
-#: qml/DevicePage.qml:181
+#: qml/DevicePage.qml:201
 #, kde-format
 msgid "Reject"
 msgstr "Отхвърляне"
 
-#: qml/DevicePage.qml:192
+#: qml/DevicePage.qml:212
 #, kde-format
 msgid "This device is not reachable"
 msgstr "Това устройство не може да бъде достигнато"
 
-#: qml/DevicePage.qml:200
+#: qml/DevicePage.qml:220
 #, kde-format
 msgid "Please choose a file"
 msgstr "Моля, изберете файл"
@@ -186,27 +182,34 @@ msgctxt "@action:button"
 msgid "Refresh"
 msgstr "Обновяване"
 
-#: qml/Main.qml:102
+#: qml/Main.qml:76
+#, fuzzy, kde-format
+#| msgid "Devices"
+msgctxt "@action:button accessible"
+msgid "Refresh Devices"
+msgstr "Устройства"
+
+#: qml/Main.qml:106
 #, kde-format
 msgid "Remembered"
 msgstr "Запомнено"
 
-#: qml/Main.qml:104
+#: qml/Main.qml:108
 #, kde-format
 msgid "Available"
 msgstr "Наличен"
 
-#: qml/Main.qml:106
+#: qml/Main.qml:110
 #, kde-format
 msgid "Connected"
 msgstr "Свързан"
 
-#: qml/Main.qml:111
+#: qml/Main.qml:115
 #, kde-format
 msgid "No devices found"
 msgstr "Няма намерени устройства"
 
-#: qml/Main.qml:171 qml/Main.qml:180
+#: qml/Main.qml:187 qml/Main.qml:196
 #, kde-format
 msgid "Settings"
 msgstr "Настройки"
@@ -216,11 +219,29 @@ msgstr "Настройки"
 msgid "Remote Control"
 msgstr "Отдалечен контрол"
 
-#: qml/mousepad.qml:59
+#: qml/mousepad.qml:60
 #, kde-format
 msgid "Press %1 or the left and right mouse buttons at the same time to unlock"
 msgstr ""
 "Натиснете %1 или едновременно левия и десния бутон на мишката за отключване"
+
+#: qml/mousepad.qml:211
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Left Click"
+msgstr ""
+
+#: qml/mousepad.qml:217
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Middle Click"
+msgstr ""
+
+#: qml/mousepad.qml:223
+#, kde-format
+msgctxt "@action:button accessible"
+msgid "Right Click"
+msgstr ""
 
 #: qml/mpris.qml:20
 #, kde-format
@@ -232,12 +253,12 @@ msgstr "Мултимедиен контрол"
 msgid "No players available"
 msgstr "Няма налични програми за възпроизвеждане"
 
-#: qml/mpris.qml:108
+#: qml/mpris.qml:109
 #, kde-format
 msgid "%1 - %2"
 msgstr "%1 - %2"
 
-#: qml/PluginSettings.qml:103
+#: qml/PluginSettings.qml:116
 #, kde-format
 msgid "Configure plugin"
 msgstr "Настройка на приставката"

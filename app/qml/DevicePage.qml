@@ -49,8 +49,12 @@ Kirigami.ScrollablePage {
     ]
 
     ListView {
-        model: plugins.filter((plugin) => plugin.loaded)
-        section.property: "section"
+        id: pluginsListView
+        model: plugins
+
+        readonly property int numberVisibleSections: new Set(plugins.filter(plugin => plugin.loaded).map(plugin => plugin.section)).size
+
+        section.property: numberVisibleSections > 1 ? "section" : null
         section.delegate: Kirigami.ListSectionHeader {
             width: ListView.view.width
             text: switch (section) {
@@ -60,13 +64,29 @@ Kirigami.ScrollablePage {
                     return i18nc("@title:group device page section header", "Controls");
             }
         }
+        Accessible.role: Accessible.List
+
         delegate: QQC2.ItemDelegate {
-            text: modelData.name
+            id: pluginDelegate
+            text: Kirigami.MnemonicData.richTextLabel
+            Accessible.name: Kirigami.MnemonicData.plainTextLabel ?? modelData.name // fallback needed for KF < 6.12
             icon.name: modelData.iconName
             highlighted: false
+            height: visible ? pluginDelegate.implicitHeight : -pluginsListView.spacing
             icon.color: "transparent"
             width: ListView.view.width
             onClicked: modelData.onClick()
+            enabled: loaded
+            visible: loaded
+
+            Kirigami.MnemonicData.enabled: enabled && visible
+            Kirigami.MnemonicData.controlType: Kirigami.MnemonicData.MenuItem
+            Kirigami.MnemonicData.label: modelData.name
+
+            Shortcut {
+                sequence: pluginDelegate.Kirigami.MnemonicData.sequence
+                onActivated: clicked()
+            }
         }
 
         property list<QtObject> plugins: [
@@ -146,7 +166,7 @@ Kirigami.ScrollablePage {
         Kirigami.PlaceholderMessage {
             // FIXME: not accessible. screen readers won't read this. Idem for the other PlaceholderMessages
             //        https://invent.kde.org/frameworks/kirigami/-/merge_requests/1482
-            text: i18nd("kdeconnect-app", "This device is not paired.\nKey: %1", root.currentDevice.verificationKey)
+            text: i18nd("kdeconnect-app", "This device is not paired.")
             anchors.centerIn: parent
             visible: root.currentDevice && root.currentDevice.isReachable && !root.currentDevice.isPaired && !root.currentDevice.isPairRequestedByPeer && !root.currentDevice.isPairRequested
             helpfulAction: Kirigami.Action {
