@@ -29,7 +29,8 @@ void SocketWorker::process()
     m_localServer = new QLocalServer(this);
     QString sockPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
     QDir sockDir = QDir(sockPath);
-    QFile socketFile = sockDir.filePath(QStringLiteral("kdeconnect-NEMA-") + this->deviceId + QStringLiteral(".sock"));
+    QString socketFilePath = sockDir.filePath(QStringLiteral("kdeconnect-NEMA-") + this->deviceId + QStringLiteral(".sock"));
+    QFile socketFile(socketFilePath);
     if (socketFile.exists()) {
         socketFile.remove();
     }
