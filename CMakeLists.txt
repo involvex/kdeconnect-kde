@@ -84,6 +84,16 @@ if(UNIX AND NOT APPLE)
     pkg_check_modules(XkbCommon IMPORTED_TARGET xkbcommon)
     find_package(PkgConfig QUIET REQUIRED)
     pkg_check_modules(DBus REQUIRED IMPORTED_TARGET dbus-1)
+    # ffmpeg
+    pkg_check_modules(LIBAV REQUIRED IMPORTED_TARGET
+        libavdevice
+        libavfilter
+        libavformat
+        libavcodec
+        libswresample
+        libswscale
+        libavutil
+    )
 endif()
 
 if (NOT WIN32)

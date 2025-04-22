@@ -131,6 +131,14 @@ Kirigami.ScrollablePage {
                 device: root.currentDevice
             },
             PluginItem {
+                name: i18nd("kdeconnect-app", "Webcam")
+                interfaceFactory: WebcamDbusInterfaceFactory
+                component: "webcam.qml"
+                pluginName: "webcam"
+                section: "control"
+                device: root.currentDevice
+            },
+            PluginItem {
                 readonly property var lockIface: LockDeviceDbusInterfaceFactory.create(root.currentDevice.id())
                 pluginName: "lockdevice"
                 name: lockIface.isLocked ? i18nd("kdeconnect-app", "Unlock") : i18nd("kdeconnect-app", "Lock")

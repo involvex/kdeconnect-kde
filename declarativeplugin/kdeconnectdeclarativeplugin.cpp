@@ -13,6 +13,7 @@
 #include <QQmlEngine>
 #include <devicespluginfilterproxymodel.h>
 
+#include "dbusinterfaces.h"
 #include "objectfactory.h"
 #include "responsewaiter.h"
 
@@ -132,6 +133,7 @@ void KdeConnectDeclarativePlugin::registerTypes(const char *uri)
     registerFactory<RemoteSystemVolumeDbusInterface>(uri, "RemoteSystemVolumeDbusInterfaceFactory");
     registerFactory<BigscreenDbusInterface>(uri, "BigscreenDbusInterfaceFactory");
     registerFactory<VirtualmonitorDbusInterface>(uri, "VirtualmonitorDbusInterfaceFactory");
+    registerFactory<WebcamDbusInterface>(uri, "WebcamDbusInterfaceFactory");
 }
 
 void KdeConnectDeclarativePlugin::initializeEngine(QQmlEngine *engine, const char *uri)
