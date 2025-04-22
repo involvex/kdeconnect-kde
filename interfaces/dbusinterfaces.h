@@ -29,6 +29,7 @@
 #include "generated/shareinterface.h"
 #include "generated/smsinterface.h"
 #include "generated/virtualmonitorinterface.h"
+#include "generated/webcaminterface.h"
 
 /**
  * Using these "proxy" classes just in case we need to rename the
@@ -245,6 +246,14 @@ public:
     explicit ClipboardDbusInterface(const QString &deviceId, QObject *parent = nullptr);
 Q_SIGNALS:
     void autoShareDisabledChangedProxy(bool b);
+};
+
+class KDECONNECTINTERFACES_EXPORT WebcamDbusInterface : public OrgKdeKdeconnectDeviceWebcamInterface
+{
+    Q_OBJECT
+public:
+    explicit WebcamDbusInterface(const QString &deviceId, QObject *parent = nullptr);
+Q_SIGNALS:
 };
 
 #endif
