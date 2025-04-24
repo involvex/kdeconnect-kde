@@ -39,6 +39,10 @@ extern "C" {
 #include <libswscale/swscale.h>
 }
 
+#include <KF6/KF6PulseAudioQt/PulseAudioQt/context.h>
+#include <KF6/KF6PulseAudioQt/PulseAudioQt/sink.h>
+#include <KF6/KF6PulseAudioQt/PulseAudioQt/source.h>
+
 #include "generated/webcaminterface.h"
 #include "plugin_webcam_debug.h"
 
@@ -55,9 +59,6 @@ VirtualWebcamWorker::VirtualWebcamWorker()
     : m_child_pid(-1)
 
 {
-    // this->moveToThread(m_thread);
-
-    // TODO: deal with errors
 }
 
 VirtualWebcamWorker::~VirtualWebcamWorker()
@@ -66,36 +67,47 @@ VirtualWebcamWorker::~VirtualWebcamWorker()
 
 void VirtualWebcamWorker::start(const QString &path, const int fps)
 {
-    this->stop();
+    using namespace PulseAudioQt;
+
+    stop();
+    startVirtualMicrophone();
 
     QString inp_address = QString::fromStdString("srt://0.0.0.0:");
     inp_address.append(QString::number(PORT));
     inp_address.append(QString::fromStdString("?transtype=live&latency=0&recv_buffer_size=0"));
 
-    char *const argv[] = {
-        "ffmpeg",
-        //"-threads", "1",
-        "-r",
-        QString::number(fps).toLocal8Bit().data(),
-        "-flags",
-        "low_delay",
-        "-fflags",
-        "nobuffer",
-        "-mode",
-        "listener",
-        "-i",
-        inp_address.toLocal8Bit().data(),
-        "-f",
-        "v4l2",
-        "-pix_fmt",
-        "yuv420p",
-        //"-vf", "setpts=0",
-        path.toLocal8Bit().data(),
-        NULL,
-    };
-
+    setenv("PULSE_SINK", "kdeconnect_virtual_sink", 1);
     m_child_pid = fork();
     if (m_child_pid == 0) {
+        char *const argv[] = {
+            const_cast<char *>("ffmpeg"),
+            //"-hwaccel"), "vaapi"), "-hwaccel_device"), "/dev/dri/renderD128"),
+            const_cast<char *>("-r"),
+            QString::number(fps).toLocal8Bit().data(),
+            const_cast<char *>("-flags"),
+            const_cast<char *>("low_delay"),
+            const_cast<char *>("-fflags"),
+            const_cast<char *>("nobuffer"),
+            const_cast<char *>("-mode"),
+            const_cast<char *>("listener"),
+            const_cast<char *>("-i"),
+            inp_address.toLocal8Bit().data(),
+            const_cast<char *>("-map"),
+            const_cast<char *>("0:v"),
+            const_cast<char *>("-f"),
+            const_cast<char *>("v4l2"),
+            const_cast<char *>("-pix_fmt"),
+            const_cast<char *>("yuv420p"),
+            //"-vf"), "setpts=0"),
+            path.toLocal8Bit().data(),
+            const_cast<char *>("-map"),
+            const_cast<char *>("0:a"),
+            const_cast<char *>("-f"),
+            const_cast<char *>("pulse"),
+            const_cast<char *>("\"KDE Connect webcam audio\""),
+            NULL,
+        };
+
         execvp("ffmpeg", argv);
         exit(0);
     } else if (m_child_pid == -1) {
@@ -112,6 +124,49 @@ void VirtualWebcamWorker::stop()
     }
 }
 
+void VirtualWebcamWorker::startVirtualMicrophone()
+{
+    using namespace PulseAudioQt;
+    Context *pa_ctx = Context::instance();
+
+    bool sink_exists = false;
+    // std::cout << "SINK STUFF\n";
+    // std::cout << "==========\n";
+    for (Sink *sink : pa_ctx->sinks()) {
+        // for (auto &prop : sink->properties().keys()) {
+        //     std::cout << prop.toStdString() << " --- " << sink->properties()[prop].toString().toStdString() << "\n";
+        // }
+        if (sink->properties().value(QLatin1String("node.name")) == VIRTUAL_SINK_NAME) {
+            sink_exists = true;
+            break;
+        }
+    }
+
+    bool src_exists = false;
+    // std::cout << "SOURCE STUFF\n";
+    // std::cout << "============\n";
+    for (Source *source : pa_ctx->sources()) {
+        // for (auto &prop : source->properties().keys()) {
+        //     std::cout << prop.toStdString() << " --- " << source->properties()[prop].toString().toStdString() << "\n";
+        // }
+        if (source->properties().value(QLatin1String("node.name")) == VIRTUAL_SOURCE_NAME) {
+            src_exists = true;
+            break;
+        }
+    }
+
+    if (!sink_exists) {
+        pa_ctx->loadModule(QStringLiteral("module-null-sink"),
+                           QStringLiteral("sink_name=") + VIRTUAL_SINK_NAME + QStringLiteral(" sink_properties=device.description=KdeConnectVirtualSink"));
+    }
+
+    if (!src_exists) {
+        pa_ctx->loadModule(QStringLiteral("module-remap-source"),
+                           QStringLiteral("master=") + VIRTUAL_SINK_NAME + QStringLiteral(".monitor source_name=") + VIRTUAL_SOURCE_NAME
+                               + QStringLiteral(" source_properties=device.description=KdeConnectVirtualMic"));
+    }
+}
+
 void WebcamPlugin::receivePacket(const NetworkPacket &np)
 {
 }
@@ -121,7 +176,7 @@ QString WebcamPlugin::dbusPath() const
     return QLatin1String("/modules/kdeconnect/devices/%1/webcam").arg(device()->id());
 }
 
-void WebcamPlugin::startWebcam(const int width, const int height, const int fps, const int rotation)
+void WebcamPlugin::startWebcam(const int width, const int height, const int fps, const int rotation, const int bitrate)
 {
     stopWebcam();
     initVirtualCamera(fps);
@@ -150,6 +205,7 @@ void WebcamPlugin::startWebcam(const int width, const int height, const int fps,
                          {QLatin1String("height"), height},
                          {QLatin1String("fps"), fps},
                          {QLatin1String("rotation"), rotation},
+                         {QLatin1String("bitrate"), bitrate},
                      });
 
     sendPacket(np);

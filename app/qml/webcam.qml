@@ -25,7 +25,7 @@ Kirigami.Page
             Button {
                 text: i18nd("kdeconnect-app", "Load")
                 onClicked: {
-                    root.pluginInterface.startWebcam(widthField.value, heightField.value, fpsField.value, rotationField.currentIndex);
+                    root.pluginInterface.startWebcam(widthField.value, heightField.value, fpsField.value, rotationField.currentIndex, bitrateField.value * 1000);
                 }
             }
 
@@ -69,6 +69,13 @@ Kirigami.Page
                     i18nd("kdeconnect-app", "180°"),
                     i18nd("kdeconnect-app", "270°")
                 ]
+            }
+            SpinBox {
+                id: bitrateField
+                Kirigami.FormData.label: i18nd("kdeconnect-app", "Bitrate (kbps):")
+                from: 1
+                to: 99999
+                value: 2000
             }
         }
 

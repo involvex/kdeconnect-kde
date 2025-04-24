@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <KF6/KF6PulseAudioQt/PulseAudioQt/context.h>
 #include <KNotification>
 #include <QDBusServiceWatcher>
 #include <QHash>
@@ -19,6 +20,8 @@
 #include <qtmetamacros.h>
 
 #define PACKET_TYPE_WEBCAM QStringLiteral("kdeconnect.webcam")
+#define VIRTUAL_SINK_NAME QStringLiteral("kdeconnect_virtual_sink")
+#define VIRTUAL_SOURCE_NAME QStringLiteral("kdeconnect_virtual_mic")
 
 class VirtualWebcamWorker : public QObject
 {
@@ -38,6 +41,8 @@ Q_SIGNALS:
 
 private:
     int m_child_pid;
+
+    void startVirtualMicrophone();
 };
 
 class WebcamPlugin : public KdeConnectPlugin
@@ -48,7 +53,7 @@ class WebcamPlugin : public KdeConnectPlugin
 public:
     using KdeConnectPlugin::KdeConnectPlugin;
 
-    Q_SCRIPTABLE void startWebcam(const int width, const int height, const int fps, const int rotation);
+    Q_SCRIPTABLE void startWebcam(const int width, const int height, const int fps, const int rotation, const int bitrate);
     Q_SCRIPTABLE void stopWebcam();
 
     void receivePacket(const NetworkPacket &np) override;
