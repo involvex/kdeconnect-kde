@@ -37,14 +37,13 @@ add_subdirectory(mousepad)
 add_subdirectory(sms)
 add_subdirectory(screensaver-inhibit)
 add_subdirectory(virtualmonitor)
-# TODO: might need to move this somewhere else
-add_subdirectory(webcam)
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
     find_package(KF6ModemManagerQt ${KF_MIN_VERSION})
     if (TARGET KF6::ModemManagerQt)
         add_subdirectory(mmtelephony)
     endif()
+    add_subdirectory(webcam)
 endif()
 
 if(NOT APPLE)
