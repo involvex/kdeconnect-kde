@@ -7,10 +7,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Dialogs
-import QtMultimedia
 import org.kde.kirigami as Kirigami
-import org.kde.kdeconnect
 
 Kirigami.Page
 {
@@ -23,7 +20,7 @@ Kirigami.Page
     ColumnLayout {
         RowLayout {
             Button {
-                text: i18nd("kdeconnect-app", "Load")
+                text: i18nd("kdeconnect-app", "Start")
                 onClicked: {
                     root.pluginInterface.startWebcam(widthField.value, heightField.value, fpsField.value, rotationField.currentIndex, bitrateField.value * 1000);
                 }
@@ -64,10 +61,10 @@ Kirigami.Page
                 id: rotationField
                 Kirigami.FormData.label: i18nd("kdeconnect-app", "Rotation:")
                 model: [
-                    i18nd("kdeconnect-app", "0° (vertical upright)"),
-                    i18nd("kdeconnect-app", "90°"),
-                    i18nd("kdeconnect-app", "180°"),
-                    i18nd("kdeconnect-app", "270°")
+                    i18nd("kdeconnect-app", "0° (vertically upright)"),
+                    i18nd("kdeconnect-app", "90° (counterclockwise)"),
+                    i18nd("kdeconnect-app", "180° (upside down)"),
+                    i18nd("kdeconnect-app", "90° (clockwise)")
                 ]
             }
             SpinBox {
