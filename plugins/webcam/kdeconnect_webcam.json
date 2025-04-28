@@ -7,7 +7,7 @@
                 "Name": "Adam Fallon"
             }
         ],
-        "Description": "Use a mobile device as a webcam",
+        "Description": "Use the paired device as a webcam",
         "EnabledByDefault": true,
         "Icon": "webcam",
         "License": "GPL",
