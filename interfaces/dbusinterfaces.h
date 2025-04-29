@@ -255,7 +255,7 @@ class KDECONNECTINTERFACES_EXPORT WebcamDbusInterface : public OrgKdeKdeconnectD
 public:
     explicit WebcamDbusInterface(const QString &deviceId, QObject *parent = nullptr);
 Q_SIGNALS:
-    void isRunningChangedProxy(bool b);
+    void isRunningChangedProxy();
 };
 
 #endif
