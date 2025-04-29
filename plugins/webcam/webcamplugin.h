@@ -18,6 +18,7 @@
 #include <KLocalizedString>
 #include <core/kdeconnectplugin.h>
 #include <qthread.h>
+#include <qtimer.h>
 #include <qtmetamacros.h>
 
 #define PACKET_TYPE_WEBCAM QStringLiteral("kdeconnect.webcam")
@@ -42,8 +43,12 @@ Q_SIGNALS:
     void stopped();
     void error(QString err);
 
+private Q_SLOTS:
+    void handleChildProcessEnding();
+
 private:
     int m_child_pid;
+    QTimer m_timer;
 
     void startVirtualMicrophone();
 };

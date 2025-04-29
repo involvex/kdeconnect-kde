@@ -10,6 +10,7 @@
 #include <QDBusReply>
 #include <QDBusServiceWatcher>
 #include <QNetworkInterface>
+#include <csignal>
 #include <cstdlib>
 #include <knotification.h>
 #include <qdbusconnectioninterface.h>
@@ -55,10 +56,13 @@ K_PLUGIN_CLASS_WITH_JSON(WebcamPlugin, "kdeconnect_webcam.json")
 VirtualWebcamWorker::VirtualWebcamWorker()
     : m_child_pid(-1)
 {
+    QObject::connect(&m_timer, &QTimer::timeout, this, &VirtualWebcamWorker::handleChildProcessEnding);
+    m_timer.start(2000);
 }
 
 VirtualWebcamWorker::~VirtualWebcamWorker()
 {
+    stop();
 }
 
 void VirtualWebcamWorker::start(const QString &path, const int fps)
@@ -70,7 +74,7 @@ void VirtualWebcamWorker::start(const QString &path, const int fps)
 
     QString inp_address = QString::fromStdString("srt://0.0.0.0:");
     inp_address.append(QString::number(PORT));
-    inp_address.append(QString::fromStdString("?transtype=live&latency=0&recv_buffer_size=0"));
+    inp_address.append(QString::fromStdString("?transtype=live&latency=0&recv_buffer_size=0&timeout=10000000"));
 
     setenv("PULSE_SINK", "kdeconnect_virtual_sink", 1);
     m_child_pid = fork();
@@ -103,10 +107,9 @@ void VirtualWebcamWorker::start(const QString &path, const int fps)
         };
 
         execvp("ffmpeg", argv);
-        Q_EMIT stopped();
         exit(0);
     } else if (m_child_pid == -1) {
-        Q_EMIT error(i18n("Failed to start webcam stream. Make sure ffmpeg is installed"));
+        Q_EMIT error(i18n("Failed to start webcam stream. Make sure ffmpeg is installed correctly"));
         return;
     }
 
@@ -159,6 +162,19 @@ void VirtualWebcamWorker::startVirtualMicrophone()
 bool VirtualWebcamWorker::isRunning() const
 {
     return m_child_pid > 0;
+}
+
+void VirtualWebcamWorker::handleChildProcessEnding()
+{
+    if (!isRunning()) {
+        return;
+    }
+
+    int status;
+    pid_t result = waitpid(m_child_pid, &status, WNOHANG);
+    if (result != 0) {
+        stop();
+    }
 }
 
 WebcamPlugin::WebcamPlugin(QObject *parent, const QVariantList &args)
