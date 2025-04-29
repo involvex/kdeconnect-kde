@@ -8,7 +8,6 @@ target_link_libraries(kdeconnect_webcam
     Qt::DBus
     kdeconnectcore
     kdeconnectinterfaces
-    PkgConfig::LIBAV
     KF6::Notifications
     KF6PulseAudioQt
     KF6::I18n
