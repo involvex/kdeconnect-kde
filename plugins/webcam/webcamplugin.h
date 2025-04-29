@@ -34,7 +34,7 @@ public:
     ~VirtualWebcamWorker();
 
 public Q_SLOTS:
-    void start(const QString &path, const int fps);
+    void start(const QString &path, int fps, int port);
     void stop();
     bool isRunning() const;
 
@@ -65,7 +65,7 @@ public:
     explicit WebcamPlugin(QObject *parent, const QVariantList &args);
     ~WebcamPlugin() override;
 
-    Q_SCRIPTABLE void startWebcam(const int width, const int height, const int fps, const int rotation, const int bitrate);
+    Q_SCRIPTABLE void startWebcam(int width, int height, int fps, int rotation, int bitrate, int port);
     Q_SCRIPTABLE void stopWebcam();
 
     QString dbusPath() const override;
@@ -77,7 +77,7 @@ Q_SIGNALS:
 
 private:
     VirtualWebcamWorker m_worker;
-    void initVirtualCamera(const int fps);
+    QString initVirtualCamera();
 
 private Q_SLOTS:
     void onWebcamWorkerStarted();

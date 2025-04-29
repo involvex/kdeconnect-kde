@@ -29,7 +29,7 @@ Kirigami.Page
                     if (root.pluginInterface.isRunning) {
                         root.pluginInterface.stopWebcam();
                     } else {
-                        root.pluginInterface.startWebcam(widthField.value, heightField.value, fpsField.value, rotationField.currentIndex, bitrateField.value * 1000);
+                        root.pluginInterface.startWebcam(widthField.value, heightField.value, fpsField.value, rotationField.currentIndex, bitrateField.value * 1000, portField.value);
                     }
                 }
             }
@@ -75,6 +75,13 @@ Kirigami.Page
                 from: 1
                 to: 99999
                 value: 2000
+            }
+            SpinBox {
+                id: portField
+                Kirigami.FormData.label: i18nd("kdeconnect-app", "Port:")
+                from: 0
+                to: 65535
+                value: 8087
             }
         }
 

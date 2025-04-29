@@ -43,8 +43,6 @@
 
 K_PLUGIN_CLASS_WITH_JSON(WebcamPlugin, "kdeconnect_webcam.json")
 
-#define PORT 8087
-
 VirtualWebcamWorker::VirtualWebcamWorker()
     : m_child_pid(-1)
 {
@@ -57,7 +55,7 @@ VirtualWebcamWorker::~VirtualWebcamWorker()
     stop();
 }
 
-void VirtualWebcamWorker::start(const QString &path, const int fps)
+void VirtualWebcamWorker::start(const QString &path, int fps, int port)
 {
     using namespace PulseAudioQt;
 
@@ -65,7 +63,7 @@ void VirtualWebcamWorker::start(const QString &path, const int fps)
     startVirtualMicrophone();
 
     QString inp_address = QString::fromStdString("srt://0.0.0.0:");
-    inp_address.append(QString::number(PORT));
+    inp_address.append(QString::number(port));
     inp_address.append(QString::fromStdString("?transtype=live&latency=0&recv_buffer_size=0&timeout=10000000"));
 
     setenv("PULSE_SINK", "kdeconnect_virtual_sink", 1);
@@ -187,10 +185,18 @@ QString WebcamPlugin::dbusPath() const
     return QLatin1String("/modules/kdeconnect/devices/%1/webcam").arg(device()->id());
 }
 
-void WebcamPlugin::startWebcam(const int width, const int height, const int fps, const int rotation, const int bitrate)
+void WebcamPlugin::startWebcam(int width, int height, int fps, int rotation, int bitrate, int port)
 {
     stopWebcam();
-    initVirtualCamera(fps);
+    QString path = initVirtualCamera();
+
+    if (path == QStringLiteral("")) {
+        Q_EMIT onWebcamError(
+            i18n("Failed to start virtual camera (make sure v4l2loopback is installed correctly, or temporarily disable applications using the webcam)"));
+        return;
+    }
+
+    m_worker.start(path, fps, port);
 
     const QHostAddress localhost = QHostAddress(QHostAddress::LocalHost);
     QVector<QString> possible_addresses;
@@ -211,7 +217,7 @@ void WebcamPlugin::startWebcam(const int width, const int height, const int fps,
     NetworkPacket np(PACKET_TYPE_WEBCAM_REQUEST,
                      {
                          {QLatin1String("addresses"), possible_addresses},
-                         {QLatin1String("port"), PORT},
+                         {QLatin1String("port"), port},
                          {QLatin1String("width"), width},
                          {QLatin1String("height"), height},
                          {QLatin1String("fps"), fps},
@@ -227,18 +233,15 @@ void WebcamPlugin::stopWebcam()
     m_worker.stop();
 }
 
-void WebcamPlugin::initVirtualCamera(const int fps)
+QString WebcamPlugin::initVirtualCamera()
 {
-    const QString error_str =
-        i18n("Failed to start virtual camera (make sure v4l2loopback is installed correctly, or temporarily disable applications using the webcam)");
     // TODO: use v4l2loopback-ctl and don't delete any other virtual devices
     int result = std::system(
         "pkexec sh -c \"modprobe -r v4l2loopback && modprobe v4l2loopback devices=1 exclusive_caps=1 card_label='KDEConnect_Virtual_Camera' && sleep 1 && "
         "v4l2loopback-ctl list > /tmp/virtcamdevicelist.txt\"");
 
     if (result != 0) {
-        Q_EMIT onWebcamError(error_str);
-        return;
+        return QStringLiteral("");
     }
 
     // getting device path
@@ -260,12 +263,7 @@ void WebcamPlugin::initVirtualCamera(const int fps)
         }
     }
 
-    if (path == "") {
-        Q_EMIT onWebcamError(error_str);
-        return;
-    }
-
-    m_worker.start(QString::fromStdString(path), fps);
+    return QString::fromStdString(path);
 }
 
 bool WebcamPlugin::isRunning() const
