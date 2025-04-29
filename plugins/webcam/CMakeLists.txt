@@ -11,4 +11,5 @@ target_link_libraries(kdeconnect_webcam
     PkgConfig::LIBAV
     KF6::Notifications
     KF6PulseAudioQt
+    KF6::I18n
 )

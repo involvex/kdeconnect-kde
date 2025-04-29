@@ -251,6 +251,7 @@ Q_SIGNALS:
 class KDECONNECTINTERFACES_EXPORT WebcamDbusInterface : public OrgKdeKdeconnectDeviceWebcamInterface
 {
     Q_OBJECT
+    Q_PROPERTY(bool isRunning READ isRunning NOTIFY isRunningChanged)
 public:
     explicit WebcamDbusInterface(const QString &deviceId, QObject *parent = nullptr);
 Q_SIGNALS:

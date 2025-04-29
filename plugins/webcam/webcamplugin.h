@@ -15,6 +15,7 @@
 #include <QSharedPointer>
 #include <QString>
 
+#include <KLocalizedString>
 #include <core/kdeconnectplugin.h>
 #include <qthread.h>
 #include <qtmetamacros.h>
@@ -34,9 +35,11 @@ public:
 public Q_SLOTS:
     void start(const QString &path, const int fps);
     void stop();
+    bool isRunning() const;
 
 Q_SIGNALS:
-    void finished();
+    void started();
+    void stopped();
     void error(QString err);
 
 private:
@@ -49,18 +52,30 @@ class WebcamPlugin : public KdeConnectPlugin
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.kde.kdeconnect.device.webcam")
+    Q_PROPERTY(bool isRunning READ isRunning NOTIFY isRunningChanged)
 
 public:
     using KdeConnectPlugin::KdeConnectPlugin;
 
+    explicit WebcamPlugin(QObject *parent, const QVariantList &args);
+    ~WebcamPlugin() override;
+
     Q_SCRIPTABLE void startWebcam(const int width, const int height, const int fps, const int rotation, const int bitrate);
     Q_SCRIPTABLE void stopWebcam();
 
-    void receivePacket(const NetworkPacket &np) override;
     QString dbusPath() const override;
+
+    bool isRunning() const;
+
+Q_SIGNALS:
+    void isRunningChanged();
 
 private:
     VirtualWebcamWorker m_worker;
-
     void initVirtualCamera(const int fps);
+
+private Q_SLOTS:
+    void onWebcamWorkerStarted();
+    void onWebcamWorkerStopped();
+    void onWebcamError(QString err);
 };

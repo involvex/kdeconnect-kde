@@ -3,7 +3,6 @@
  *
  * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
  */
-
 #include "webcamplugin.h"
 
 #include <QDBusArgument>
@@ -11,7 +10,6 @@
 #include <QDBusReply>
 #include <QDBusServiceWatcher>
 #include <QNetworkInterface>
-#include <csignal>
 #include <cstdlib>
 #include <knotification.h>
 #include <qdbusconnectioninterface.h>
@@ -28,6 +26,7 @@
 
 #include <qnetworkinterface.h>
 #include <qstringliteral.h>
+#include <qtmetamacros.h>
 #include <sstream>
 #include <sys/wait.h>
 
@@ -43,13 +42,11 @@ extern "C" {
 #include <KF6/KF6PulseAudioQt/PulseAudioQt/sink.h>
 #include <KF6/KF6PulseAudioQt/PulseAudioQt/source.h>
 
-#include "generated/webcaminterface.h"
-#include "plugin_webcam_debug.h"
-
 #include <KNotification>
 #include <fstream>
-#include <iostream>
 #include <unistd.h>
+
+#include <core/daemon.h>
 
 K_PLUGIN_CLASS_WITH_JSON(WebcamPlugin, "kdeconnect_webcam.json")
 
@@ -57,7 +54,6 @@ K_PLUGIN_CLASS_WITH_JSON(WebcamPlugin, "kdeconnect_webcam.json")
 
 VirtualWebcamWorker::VirtualWebcamWorker()
     : m_child_pid(-1)
-
 {
 }
 
@@ -107,18 +103,23 @@ void VirtualWebcamWorker::start(const QString &path, const int fps)
         };
 
         execvp("ffmpeg", argv);
+        Q_EMIT stopped();
         exit(0);
     } else if (m_child_pid == -1) {
-        // TODO: throw error here
+        Q_EMIT error(i18n("Failed to start webcam stream. Make sure ffmpeg is installed"));
+        return;
     }
+
+    Q_EMIT started();
 }
 
 void VirtualWebcamWorker::stop()
 {
-    if (m_child_pid > 0) {
+    if (isRunning()) {
         kill(m_child_pid, SIGKILL);
         waitpid(m_child_pid, nullptr, 0);
         m_child_pid = -1;
+        Q_EMIT stopped();
     }
 }
 
@@ -155,8 +156,22 @@ void VirtualWebcamWorker::startVirtualMicrophone()
     }
 }
 
-void WebcamPlugin::receivePacket(const NetworkPacket &np)
+bool VirtualWebcamWorker::isRunning() const
 {
+    return m_child_pid > 0;
+}
+
+WebcamPlugin::WebcamPlugin(QObject *parent, const QVariantList &args)
+    : KdeConnectPlugin(parent, args)
+{
+    QObject::connect(&m_worker, &VirtualWebcamWorker::started, this, &WebcamPlugin::onWebcamWorkerStarted);
+    QObject::connect(&m_worker, &VirtualWebcamWorker::stopped, this, &WebcamPlugin::onWebcamWorkerStopped);
+    QObject::connect(&m_worker, &VirtualWebcamWorker::error, this, &WebcamPlugin::onWebcamError);
+}
+
+WebcamPlugin::~WebcamPlugin()
+{
+    stopWebcam();
 }
 
 QString WebcamPlugin::dbusPath() const
@@ -206,13 +221,15 @@ void WebcamPlugin::stopWebcam()
 
 void WebcamPlugin::initVirtualCamera(const int fps)
 {
+    const QString error_str =
+        i18n("Failed to start virtual camera (make sure v4l2loopback is installed correctly, or temporarily disable applications using the webcam)");
     // TODO: use v4l2loopback-ctl and don't delete any other virtual devices
     int result = std::system(
         "pkexec sh -c \"modprobe -r v4l2loopback && modprobe v4l2loopback devices=1 exclusive_caps=1 card_label='KDEConnect_Virtual_Camera' && sleep 1 && "
         "v4l2loopback-ctl list > /tmp/virtcamdevicelist.txt\"");
 
     if (result != 0) {
-        // TODO: show log error here
+        Q_EMIT onWebcamError(error_str);
         return;
     }
 
@@ -236,15 +253,40 @@ void WebcamPlugin::initVirtualCamera(const int fps)
     }
 
     if (path == "") {
-        KNotification *notif = new KNotification(QStringLiteral("failedCreateVirtualCamera"));
-        notif->setComponentName(QStringLiteral("kdeconnect"));
-        notif->setText(QStringLiteral("Failed to create virtual camera!"));
-        notif->setTitle(QStringLiteral("KDEConnect virtual camera error"));
-        notif->sendEvent();
+        Q_EMIT onWebcamError(error_str);
         return;
     }
 
     m_worker.start(QString::fromStdString(path), fps);
+}
+
+bool WebcamPlugin::isRunning() const
+{
+    return m_worker.isRunning();
+}
+
+void WebcamPlugin::onWebcamWorkerStarted()
+{
+    Daemon::instance()->sendSimpleNotification(QStringLiteral("webcamStreamStarting"),
+                                               device()->name(),
+                                               i18n("Starting webcam stream"),
+                                               QStringLiteral("webcam"));
+    Q_EMIT isRunningChanged();
+}
+
+void WebcamPlugin::onWebcamWorkerStopped()
+{
+    Daemon::instance()->sendSimpleNotification(QStringLiteral("webcamStreamStopped"),
+                                               device()->name(),
+                                               i18n("Stopped webcam stream"),
+                                               QStringLiteral("webcam"));
+    Q_EMIT isRunningChanged();
+}
+
+void WebcamPlugin::onWebcamError(QString err)
+{
+    Daemon::instance()->reportError(i18n("KDE Connect Webcam"), err);
+    Q_EMIT isRunningChanged();
 }
 
 #include "webcamplugin.moc"

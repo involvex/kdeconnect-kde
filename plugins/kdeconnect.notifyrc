@@ -1052,3 +1052,11 @@ Comment[zh_CN]=收到文本
 Comment[zh_TW]=接收到簡訊
 Action=Popup
 Urgency=Low
+
+[Event/webcamStreamStarting]
+Name=Starting Webcam Stream
+Action=Popup
+
+[Event/webcamStreamStopped]
+Name=Stopped Webcam Stream
+Action=Popup
