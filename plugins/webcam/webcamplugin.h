@@ -21,7 +21,7 @@
 #include <qtimer.h>
 #include <qtmetamacros.h>
 
-#define PACKET_TYPE_WEBCAM QStringLiteral("kdeconnect.webcam")
+#define PACKET_TYPE_WEBCAM_REQUEST QStringLiteral("kdeconnect.webcam.request_stream")
 #define VIRTUAL_SINK_NAME QStringLiteral("kdeconnect_virtual_sink")
 #define VIRTUAL_SOURCE_NAME QStringLiteral("kdeconnect_virtual_mic")
 

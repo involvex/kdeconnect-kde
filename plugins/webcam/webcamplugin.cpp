@@ -208,7 +208,7 @@ void WebcamPlugin::startWebcam(const int width, const int height, const int fps,
         }
     }
 
-    NetworkPacket np(PACKET_TYPE_WEBCAM,
+    NetworkPacket np(PACKET_TYPE_WEBCAM_REQUEST,
                      {
                          {QLatin1String("addresses"), possible_addresses},
                          {QLatin1String("port"), PORT},

@@ -14,6 +14,6 @@
         "Name": "Webcam"
     },
     "X-KdeConnect-OutgoingPacketType": [
-        "kdeconnect.webcam"
+        "kdeconnect.webcam.request_stream"
     ]
 }
