@@ -209,6 +209,7 @@ WebcamDbusInterface::WebcamDbusInterface(const QString &deviceId, QObject *paren
                                             QDBusConnection::sessionBus(),
                                             parent)
 {
+    connect(this, &OrgKdeKdeconnectDeviceWebcamInterface::isRunningChanged, this, &WebcamDbusInterface::isRunningChangedProxy);
 }
 
 #include "moc_dbusinterfaces.cpp"

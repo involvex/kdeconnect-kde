@@ -51,8 +51,8 @@ private:
 class WebcamPlugin : public KdeConnectPlugin
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "org.kde.kdeconnect.device.webcam")
     Q_PROPERTY(bool isRunning READ isRunning NOTIFY isRunningChanged)
+    Q_CLASSINFO("D-Bus Interface", "org.kde.kdeconnect.device.webcam")
 
 public:
     using KdeConnectPlugin::KdeConnectPlugin;
@@ -68,7 +68,7 @@ public:
     bool isRunning() const;
 
 Q_SIGNALS:
-    void isRunningChanged();
+    Q_SCRIPTABLE void isRunningChanged();
 
 private:
     VirtualWebcamWorker m_worker;

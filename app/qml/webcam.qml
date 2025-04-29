@@ -18,18 +18,19 @@ Kirigami.Page
     title: i18nd("kdeconnect-app", "Webcam")
 
     ColumnLayout {
+        Label {
+            text: root.pluginInterface.isRunning ? i18nd("kdeconnect-app", "Webcam is active") : i18nd("kdeconnect-app", "Webcam is not active")
+        }
+
         RowLayout {
             Button {
-                text: i18nd("kdeconnect-app", "Start")
+                text: root.pluginInterface.isRunning ? i18nd("kdeconnect-app", "Stop") : i18nd("kdeconnect-app", "Start")
                 onClicked: {
-                    root.pluginInterface.startWebcam(widthField.value, heightField.value, fpsField.value, rotationField.currentIndex, bitrateField.value * 1000);
-                }
-            }
-
-            Button {
-                text: i18nd("kdeconnect-app", "Stop")
-                onClicked: {
-                    root.pluginInterface.stopWebcam();
+                    if (root.pluginInterface.isRunning) {
+                        root.pluginInterface.stopWebcam();
+                    } else {
+                        root.pluginInterface.startWebcam(widthField.value, heightField.value, fpsField.value, rotationField.currentIndex, bitrateField.value * 1000);
+                    }
                 }
             }
         }
