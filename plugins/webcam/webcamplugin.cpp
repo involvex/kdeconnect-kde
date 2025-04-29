@@ -81,7 +81,6 @@ void VirtualWebcamWorker::start(const QString &path, const int fps)
     if (m_child_pid == 0) {
         char *const argv[] = {
             const_cast<char *>("ffmpeg"),
-            //"-hwaccel"), "vaapi"), "-hwaccel_device"), "/dev/dri/renderD128"),
             const_cast<char *>("-r"),
             QString::number(fps).toLocal8Bit().data(),
             const_cast<char *>("-flags"),
@@ -98,7 +97,6 @@ void VirtualWebcamWorker::start(const QString &path, const int fps)
             const_cast<char *>("v4l2"),
             const_cast<char *>("-pix_fmt"),
             const_cast<char *>("yuv420p"),
-            //"-vf"), "setpts=0"),
             path.toLocal8Bit().data(),
             const_cast<char *>("-map"),
             const_cast<char *>("0:a"),
@@ -130,12 +128,7 @@ void VirtualWebcamWorker::startVirtualMicrophone()
     Context *pa_ctx = Context::instance();
 
     bool sink_exists = false;
-    // std::cout << "SINK STUFF\n";
-    // std::cout << "==========\n";
     for (Sink *sink : pa_ctx->sinks()) {
-        // for (auto &prop : sink->properties().keys()) {
-        //     std::cout << prop.toStdString() << " --- " << sink->properties()[prop].toString().toStdString() << "\n";
-        // }
         if (sink->properties().value(QLatin1String("node.name")) == VIRTUAL_SINK_NAME) {
             sink_exists = true;
             break;
@@ -143,12 +136,7 @@ void VirtualWebcamWorker::startVirtualMicrophone()
     }
 
     bool src_exists = false;
-    // std::cout << "SOURCE STUFF\n";
-    // std::cout << "============\n";
     for (Source *source : pa_ctx->sources()) {
-        // for (auto &prop : source->properties().keys()) {
-        //     std::cout << prop.toStdString() << " --- " << source->properties()[prop].toString().toStdString() << "\n";
-        // }
         if (source->properties().value(QLatin1String("node.name")) == VIRTUAL_SOURCE_NAME) {
             src_exists = true;
             break;
