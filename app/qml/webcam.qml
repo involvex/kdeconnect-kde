@@ -37,6 +37,7 @@ Kirigami.Page
 
 
         Kirigami.FormLayout {
+            enabled: !root.pluginInterface.isRunning
             SpinBox {
                 id: widthField
                 Kirigami.FormData.label: i18nd("kdeconnect-app", "Width:")
