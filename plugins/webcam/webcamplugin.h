@@ -67,6 +67,7 @@ public:
 
     Q_SCRIPTABLE void startWebcam(int width, int height, int fps, int rotation, int bitrate, int port);
     Q_SCRIPTABLE void stopWebcam();
+    Q_SCRIPTABLE void reloadWebcamDriver();
 
     QString dbusPath() const override;
 

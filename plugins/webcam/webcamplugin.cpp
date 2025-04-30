@@ -11,6 +11,7 @@
 #include <QDBusServiceWatcher>
 #include <QNetworkInterface>
 #include <csignal>
+#include <cstdio>
 #include <cstdlib>
 #include <knotification.h>
 #include <qdbusconnectioninterface.h>
@@ -191,7 +192,7 @@ void WebcamPlugin::startWebcam(int width, int height, int fps, int rotation, int
     QString path = initVirtualCamera();
 
     if (path == QStringLiteral("")) {
-        Q_EMIT onWebcamError(
+        onWebcamError(
             i18n("Failed to start virtual camera (make sure v4l2loopback is installed correctly, or temporarily disable applications using the webcam)"));
         return;
     }
@@ -235,35 +236,58 @@ void WebcamPlugin::stopWebcam()
 
 QString WebcamPlugin::initVirtualCamera()
 {
-    // TODO: use v4l2loopback-ctl and don't delete any other virtual devices
-    int result = std::system(
-        "pkexec sh -c \"modprobe -r v4l2loopback && modprobe v4l2loopback devices=1 exclusive_caps=1 card_label='KDEConnect_Virtual_Camera' && sleep 1 && "
-        "v4l2loopback-ctl list > /tmp/virtcamdevicelist.txt\"");
+    // do stuff in this order:
+    // - Try to access already-existing camera using v4l2loopback-ctl
+    // - Try to create the camera with v4l2loopback-ctl
+    // - Try to unload and then reload v4l2loopback
+    const std::string script = R"(
+getPath() {
+    path=$(/usr/bin/v4l2loopback-ctl list | grep KDEConnect_Virtual_Camera | cut -f1)
+    if [ "$path" != "" ]
+    then
+        echo -n $path
+        exit 0
+    fi
+}
 
-    if (result != 0) {
+# access already-existing camera
+getPath
+
+# create new camera
+/usr/bin/v4l2loopback-ctl add -x 1 -n KDEConnect_Virtual_Camera > /dev/null
+getPath
+
+# reload module entirely
+PATH="/usr/sbin/:/sbin/" modprobe -r v4l2loopback && modprobe v4l2loopback devices=1 exclusive_caps=1 card_label='KDEConnect_Virtual_Camera' && sleep 1
+getPath
+
+# failed
+exit 1
+    )";
+
+    std::ofstream tmp_file("/tmp/tmpscript.sh");
+
+    std::string command = "echo '" + script + "' | pkexec sh";
+    FILE *output = popen(command.c_str(), "r");
+    if (!output) {
         return QStringLiteral("");
     }
 
-    // getting device path
-    std::ifstream dev_list("/tmp/virtcamdevicelist.txt");
-    std::string line;
-    std::string path = "";
-    while (getline(dev_list, line)) {
-        std::istringstream ss(line);
+    char buffer[32] = "";
+    fgets(buffer, sizeof(buffer), output);
+    pclose(output);
+    return QString::fromLocal8Bit(buffer);
+}
 
-        std::string temp_path;
-        ss >> temp_path;
-        ss >> temp_path;
+void WebcamPlugin::reloadWebcamDriver()
+{
+    int result = std::system(R"(
+echo 'PATH="/usr/sbin/:/sbin/" modprobe -r v4l2loopback && modprobe v4l2loopback devices=1 exclusive_caps=1 card_label='KDEConnect_Virtual_Camera' && sleep 1' | pkexec sh
+    )");
 
-        std::string temp;
-        ss >> temp;
-        if (temp == "KDEConnect_Virtual_Camera") {
-            path = temp_path;
-            break;
-        }
+    if (result != 0) {
+        onWebcamError(i18n("Failed to reload virtual camera driver (make sure v4l2loopback is installed correctly)"));
     }
-
-    return QString::fromStdString(path);
 }
 
 bool WebcamPlugin::isRunning() const

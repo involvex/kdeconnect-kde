@@ -83,6 +83,12 @@ Kirigami.Page
                 to: 65535
                 value: 8087
             }
+            Button {
+                text: i18n("Reload virtual webcam driver")
+                onClicked: {
+                    root.pluginInterface.reloadWebcamDriver();
+                }
+            }
         }
 
     }
