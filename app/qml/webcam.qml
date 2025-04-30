@@ -82,6 +82,9 @@ Kirigami.Page
                 from: 0
                 to: 65535
                 value: 8087
+                textFromValue: (value) => {
+                    return value;
+                }
             }
             Button {
                 text: i18n("Reload virtual webcam driver")
