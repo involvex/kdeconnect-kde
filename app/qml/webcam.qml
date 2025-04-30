@@ -29,7 +29,7 @@ Kirigami.Page
                     if (root.pluginInterface.isRunning) {
                         root.pluginInterface.stopWebcam();
                     } else {
-                        root.pluginInterface.startWebcam(widthField.value, heightField.value, fpsField.value, rotationField.currentIndex, bitrateField.value * 1000, portField.value);
+                        root.pluginInterface.startWebcam(widthField.value, heightField.value, fpsField.value, rotationButtonGroup.checkedButton.rotateOption, bitrateField.value * 1000, portField.value);
                     }
                 }
             }
@@ -65,15 +65,62 @@ Kirigami.Page
                 to: 120
                 value: 30
             }
-            ComboBox {
-                id: rotationField
+            ButtonGroup {
+                id: rotationButtonGroup
                 Kirigami.FormData.label: i18nd("kdeconnect-app", "Rotation:")
-                model: [
-                    i18nd("kdeconnect-app", "0° (vertically upright)"),
-                    i18nd("kdeconnect-app", "90° (counterclockwise)"),
-                    i18nd("kdeconnect-app", "180° (upside down)"),
-                    i18nd("kdeconnect-app", "90° (clockwise)")
-                ]
+                buttons: rotationRow.children
+            }
+            Row {
+                id: rotationRow
+                Kirigami.FormData.label: i18nd("kdeconnect-app", "Rotation:")
+
+                Button {
+                    readonly property int rotateOption: 0
+                    checked: true
+                    id: rotate0
+                    checkable: true
+                    width: Kirigami.Units.gridUnit * 3
+                    height: width
+                    icon.source: "webcam"
+                    icon.width: Kirigami.Units.gridUnit * 2
+                    icon.height: Kirigami.Units.gridUnit * 2
+                }
+
+                Button {
+                    readonly property int rotateOption: 1
+                    id: rotate90
+                    checkable: true
+                    width: Kirigami.Units.gridUnit * 3
+                    height: width
+                    icon.source: "webcam"
+                    icon.width: Kirigami.Units.gridUnit * 2
+                    icon.height: Kirigami.Units.gridUnit * 2
+                    rotation: 90
+                }
+
+                Button {
+                    readonly property int rotateOption: 2
+                    id: rotate180
+                    checkable: true
+                    width: Kirigami.Units.gridUnit * 3
+                    height: width
+                    icon.source: "webcam"
+                    icon.width: Kirigami.Units.gridUnit * 2
+                    icon.height: Kirigami.Units.gridUnit * 2
+                    rotation: 180
+                }
+
+                Button {
+                    readonly property int rotateOption: 3
+                    id: rotate270
+                    checkable: true
+                    width: Kirigami.Units.gridUnit * 3
+                    height: width
+                    icon.source: "webcam"
+                    icon.width: Kirigami.Units.gridUnit * 2
+                    icon.height: Kirigami.Units.gridUnit * 2
+                    rotation: 270
+                }
             }
             SpinBox {
                 id: bitrateField
