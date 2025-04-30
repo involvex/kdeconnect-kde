@@ -1,1 +1,7 @@
 This plugin allows using the connected device's camera as a webcam for this device.
+
+It will use v4l2loopback to create the virtual camera, and ffmpeg will be used to receive an SRT video stream from a remote device.
+
+Upon starting the plugin on the receiving device, a kdeconnect.webcam.request_stream packet will be sent to the remote device, prompting it to start sending a camera and microphone stream, and then ffmpeg will be started to receive this stream using the SRT protocol.
+
+A webcam feed will be sent from the remote device continuously until it is manually stopped or if the SRT stream disconnects.
