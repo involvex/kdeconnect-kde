@@ -27,5 +27,5 @@ QtObject {
     property KDEConnect.WebcamDbusInterface plugin:
         available ? KDEConnect.WebcamDbusInterfaceFactory.create(device.id()) : null
 
-    readonly property string iconName: "webcam-symbolic"
+    readonly property string iconName: "camera-on-symbolic"
 }
