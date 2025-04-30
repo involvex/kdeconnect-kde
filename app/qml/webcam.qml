@@ -44,6 +44,9 @@ Kirigami.Page
                 from: 1
                 to: 9999
                 value: 640
+                textFromValue: (value) => {
+                    return value;
+                }
             }
             SpinBox {
                 id: heightField
@@ -51,6 +54,9 @@ Kirigami.Page
                 from: 1
                 to: 9999
                 value: 480
+                textFromValue: (value) => {
+                    return value;
+                }
             }
             SpinBox {
                 id: fpsField
