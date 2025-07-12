@@ -55,6 +55,7 @@ ecm_target_qml_sources(kdeconnect-sms SOURCES
     qml/MessageAttachments.qml
     qml/AttachmentViewer.qml
     qml/SendingArea.qml
+    qml/RoundedCornersMask.qml
 )
 
 target_link_libraries(kdeconnect-sms PRIVATE

@@ -242,9 +242,12 @@ Kirigami.ScrollablePage
                 spacing: Kirigami.Units.smallSpacing
                 implicitWidth: view.width - Kirigami.Units.largeSpacing
 
-                Kirigami.Icon {
-                    id: contactIcon
-                    source: listItem.decoration
+                RoundedCornersMask {
+                    radius: 6
+                    Kirigami.Icon {
+                        id: contactIcon
+                        source: listItem.decoration
+                    }
                 }
 
                 // Set width here to force elide and account for scrollbar
@@ -255,21 +258,24 @@ Kirigami.ScrollablePage
                     Layout.fillWidth: true
                 }
 
-                Kirigami.Icon {
-                    id: thumbnailItem
-                    source: {
-                        if (!listItem.attachmentPreview) {
-                            return undefined
+                RoundedCornersMask {
+                    radius: 6
+                    Kirigami.Icon {
+                        id: thumbnailItem
+                        source: {
+                            if (!listItem.attachmentPreview) {
+                                return undefined
+                            }
+
+                            if (listItem.attachmentPreview.hasOwnProperty("name") && listItem.attachmentPreview.name !== "")
+                                return listItem.attachmentPreview.name;
+                            if (listItem.attachmentPreview.hasOwnProperty("source"))
+                                return listItem.attachmentPreview.source;
+                            return listItem.attachmentPreview;
                         }
 
-                        if (listItem.attachmentPreview.hasOwnProperty("name") && listItem.attachmentPreview.name !== "")
-                            return listItem.attachmentPreview.name;
-                        if (listItem.attachmentPreview.hasOwnProperty("source"))
-                            return listItem.attachmentPreview.source;
-                        return listItem.attachmentPreview;
+                        visible: source !== undefined
                     }
-
-                    visible: source !== undefined
                 }
             }
         }
