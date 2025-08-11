@@ -10,7 +10,6 @@
 #include <QDBusReply>
 #include <QDBusServiceWatcher>
 #include <QNetworkInterface>
-#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <knotification.h>
@@ -29,7 +28,6 @@
 #include <qnetworkinterface.h>
 #include <qstringliteral.h>
 #include <qtmetamacros.h>
-#include <sstream>
 #include <sys/wait.h>
 
 #include <KF6/KF6PulseAudioQt/PulseAudioQt/context.h>
@@ -63,9 +61,11 @@ void VirtualWebcamWorker::start(const QString &path, int fps, int port)
     stop();
     startVirtualMicrophone();
 
-    QString inp_address = QString::fromStdString("srt://0.0.0.0:");
-    inp_address.append(QString::number(port));
-    inp_address.append(QString::fromStdString("?transtype=live&latency=0&recv_buffer_size=0&timeout=10000000"));
+    QUrl inp_address = QUrl();
+    inp_address.setScheme(QStringLiteral("srt"));
+    inp_address.setHost(QStringLiteral("0.0.0.0"));
+    inp_address.setPort(port);
+    inp_address.setQuery(QStringLiteral("transtype=live&latency=0&recv_buffer_size=0&timeout=10000000"));
 
     setenv("PULSE_SINK", "kdeconnect_virtual_sink", 1);
     m_child_pid = fork();
@@ -81,7 +81,7 @@ void VirtualWebcamWorker::start(const QString &path, int fps, int port)
             const_cast<char *>("-mode"),
             const_cast<char *>("listener"),
             const_cast<char *>("-i"),
-            inp_address.toLocal8Bit().data(),
+            inp_address.toString().toLocal8Bit().data(),
             const_cast<char *>("-map"),
             const_cast<char *>("0:v"),
             const_cast<char *>("-f"),
