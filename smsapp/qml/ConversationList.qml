@@ -242,12 +242,9 @@ Kirigami.ScrollablePage
                 spacing: Kirigami.Units.smallSpacing
                 implicitWidth: view.width - Kirigami.Units.largeSpacing
 
-                RoundedCornersMask {
-                    radius: 6
-                    Kirigami.Icon {
-                        id: contactIcon
-                        source: listItem.decoration
-                    }
+                Kirigami.Icon {
+                    id: contactIcon
+                    source: listItem.decoration
                 }
 
                 // Set width here to force elide and account for scrollbar
