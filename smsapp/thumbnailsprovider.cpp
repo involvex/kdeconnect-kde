@@ -5,24 +5,35 @@
  */
 
 #include "thumbnailsprovider.h"
+#include <QPixmap>
 
 ThumbnailsProvider::ThumbnailsProvider()
     : QQuickImageProvider(QQuickImageProvider::Image)
 {
 }
 
-QImage ThumbnailsProvider::requestImage(const QString &id, QSize * /*size*/, const QSize & /*requestedSize*/)
+QImage ThumbnailsProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
 {
     if (m_thumbnails.contains(id)) {
-        return m_thumbnails.value(id);
+        auto const &icon = m_thumbnails.value(id);
+        // Try to find a pixmap matching the desired icon size!
+        QPixmap sizedPixmap = icon.pixmap(requestedSize);
+        if (!sizedPixmap) {
+            // No icon sifficiently small was found, let's give the first one
+            sizedPixmap = icon.pixmap(icon.availableSizes().first());
+        }
+        // Inform the caller of the image size we're giving them!
+        *size = sizedPixmap.size();
+        QImage img = sizedPixmap.toImage();
+        return img;
     }
 
     return QImage();
 }
 
-void ThumbnailsProvider::addImage(const QString &id, const QImage &image)
+void ThumbnailsProvider::addIcon(const QString &id, const QIcon &icon)
 {
-    m_thumbnails.insert(id, image);
+    m_thumbnails.insert(id, icon);
 }
 
 void ThumbnailsProvider::clear()

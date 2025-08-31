@@ -255,24 +255,13 @@ Kirigami.ScrollablePage
                     Layout.fillWidth: true
                 }
 
-                RoundedCornersMask {
+                Kirigami.ShadowedImage {
+                    id: thumbnailItem
+                    source: listItem.attachmentPreview === undefined ? "" : `image://thumbnailsProvider/${listItem.attachmentPreview}`
+                    visible: listItem.attachmentPreview !== undefined
+                    width: 32
+                    height: 32
                     radius: 6
-                    Kirigami.Icon {
-                        id: thumbnailItem
-                        source: {
-                            if (!listItem.attachmentPreview) {
-                                return undefined
-                            }
-
-                            if (listItem.attachmentPreview.hasOwnProperty("name") && listItem.attachmentPreview.name !== "")
-                                return listItem.attachmentPreview.name;
-                            if (listItem.attachmentPreview.hasOwnProperty("source"))
-                                return listItem.attachmentPreview.source;
-                            return listItem.attachmentPreview;
-                        }
-
-                        visible: source !== undefined
-                    }
                 }
             }
         }

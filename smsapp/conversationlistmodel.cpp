@@ -8,6 +8,8 @@
 #include "conversationlistmodel.h"
 
 #include <QPainter>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
 #include <QString>
 
 #include <KLocalizedString>
@@ -17,6 +19,7 @@
 #include "models/conversationmessage.h"
 #include "sms_conversations_list_debug.h"
 #include "smshelper.h"
+#include "thumbnailsprovider.h"
 
 #define INVALID_THREAD_ID -1
 #define INVALID_DATE -1
@@ -69,6 +72,9 @@ void ConversationListModel::setDeviceId(const QString &deviceId)
     if (!(device.isValid() && device.isReachable())) {
         return;
     }
+
+    QQmlApplicationEngine *engine = qobject_cast<QQmlApplicationEngine *>(QQmlEngine::contextForObject(this)->engine());
+    m_thumbnailsProvider = dynamic_cast<ThumbnailsProvider *>(engine->imageProvider(QStringLiteral("thumbnailsProvider")));
 
     m_deviceId = deviceId;
     Q_EMIT deviceIdChanged();
@@ -211,9 +217,12 @@ void ConversationListModel::createRowFromMessage(const ConversationMessage &mess
     }
 
     // Get the preview from the attachment, if it exists
-    QIcon attachmentPreview;
     if (message.containsAttachment()) {
-        attachmentPreview = SmsHelper::getThumbnailForAttachment(message.attachments().last());
+        auto const attachment = message.attachments().last();
+        QIcon attachmentPreview = SmsHelper::getThumbnailForAttachment(attachment);
+
+        // ...and store it in the ThumbnailsProvider
+        m_thumbnailsProvider->addIcon(attachment.uniqueIdentifier(), attachmentPreview);
     }
 
     // For displaying single line subtitle out of the multiline messages to keep the ListItems consistent
@@ -242,8 +251,8 @@ void ConversationListModel::createRowFromMessage(const ConversationMessage &mess
         item->setData(displayBody, Qt::ToolTipRole);
         item->setData(message.date(), DateRole);
         item->setData(message.isMultitarget(), MultitargetRole);
-        if (!attachmentPreview.isNull()) {
-            item->setData(attachmentPreview, AttachmentPreview);
+        if (message.containsAttachment()) {
+            item->setData(message.attachments().last().uniqueIdentifier(), AttachmentPreview);
         }
     }
 

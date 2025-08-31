@@ -172,7 +172,7 @@ void ConversationModel::createRowFromMessage(const ConversationMessage &message,
             QPixmap thumbnail;
             thumbnail.loadFromData(QByteArray::fromBase64(byteArray));
 
-            m_thumbnailsProvider->addImage(attachment.uniqueIdentifier(), thumbnail.toImage());
+            m_thumbnailsProvider->addIcon(attachment.uniqueIdentifier(), QIcon(thumbnail));
         }
     }
 

@@ -7,6 +7,7 @@
 #ifndef THUMBNAILSPROVIDER_H
 #define THUMBNAILSPROVIDER_H
 
+#include <QIcon>
 #include <QQuickImageProvider>
 
 class ThumbnailsProvider : public QQuickImageProvider
@@ -16,12 +17,12 @@ public:
 
     QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize) override;
 
-    void addImage(const QString &id, const QImage &image);
+    void addIcon(const QString &id, const QIcon &icon);
 
     void clear();
 
 private:
-    QHash<QString, QImage> m_thumbnails;
+    QHash<QString, QIcon> m_thumbnails;
 };
 
 #endif // THUMBNAILSPROVIDER_H
