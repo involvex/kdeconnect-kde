@@ -137,9 +137,14 @@ class SmsPlugin : public KdeConnectPlugin
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.kde.kdeconnect.device.sms")
+    Q_PROPERTY(bool CanSendSms READ canSendSms NOTIFY TelephonyStateChanged)
 
 public:
     explicit SmsPlugin(QObject *parent, const QVariantList &args);
+    bool canSendSms() const
+    {
+        return m_canSendSms;
+    }
     ~SmsPlugin() override;
 
     void receivePacket(const NetworkPacket &np) override;
@@ -176,6 +181,10 @@ public Q_SLOTS:
      */
     Q_SCRIPTABLE void getAttachment(const qint64 &partID, const QString &uniqueIdentifier);
 
+Q_SIGNALS:
+    void conversationsChanged();
+    void TelephonyStateChanged(bool canSendSms); // notifies DBus
+
 private:
     /**
      * Handle a packet which contains many messages, such as PACKET_TYPE_TELEPHONY_MESSAGE
@@ -193,4 +202,5 @@ private:
     Attachment createAttachmentFromUrl(const QString &url);
 
     ConversationsDbusInterface *m_conversationInterface;
+    bool m_canSendSms = true; // default = permissive
 };

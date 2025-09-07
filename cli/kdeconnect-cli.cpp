@@ -320,12 +320,52 @@ int main(int argc, char **argv)
                     Q_UNUSED(attachmentUrl);
                 }
 
+                // >>> [NEW] REACHABILITY CHECK (fail fast)
+                QDBusInterface props(QStringLiteral("org.kde.kdeconnect"),
+                                     QStringLiteral("/modules/kdeconnect/devices/") + device + QStringLiteral("/sms"),
+                                     QStringLiteral("org.freedesktop.DBus.Properties"));
+
+                bool canSend = true; // default for backward compatibility
+                QDBusMessage pm = props.call(QStringLiteral("Get"), QStringLiteral("org.kde.kdeconnect.device.sms"), QStringLiteral("CanSendSms"));
+                if (pm.type() == QDBusMessage::ReplyMessage && !pm.arguments().isEmpty()) {
+                    const auto v = qvariant_cast<QDBusVariant>(pm.arguments().at(0));
+                    canSend = v.variant().toBool();
+                }
+
+                if (!canSend) {
+                    QTextStream qerr(stderr);
+                    qerr << "kdeconnect-cli: phone cannot send SMS now (airplane mode / no service). Aborting." << Qt::endl;
+                    qerr.flush();
+                    return 1;
+                }
+
+                DeviceDbusInterface deviceIface(device);
+                // some interfaces cache; make sure it’s fresh if your tree supports it:
+                // deviceIface.refresh();  // (safe to omit if not available)
+
+                if (!deviceIface.isReachable()) { // property exists in current trees :contentReference[oaicite:0]{index=0}
+                    QTextStream(stdout) << i18n("Not reachable") << Qt::endl;
+
+                    return 1;
+                } else {
+                    QTextStream(stdout) << i18n("reachable") << Qt::endl;
+                }
+
                 DeviceConversationsDbusInterface conversationDbusInterface(device);
                 auto reply = conversationDbusInterface.sendWithoutConversation(addresses, message, attachments);
 
                 reply.waitForFinished();
+                // <<< HERE: add error handling / printing
+                if (reply.isError()) {
+                    QTextStream(stderr) << i18n("SMS send failed: ") << reply.error().name() << i18n(" - ") << reply.error().message() << Qt::endl;
+                    return 1;
+                } else {
+                    QTextStream(stdout) << i18n("SMS send enqueued successfully") << Qt::endl;
+
+                    return 0;
+                }
             } else {
-                QTextStream(stderr) << i18n("error: should specify the SMS's recipient by passing --destination <phone number>") << Qt::endl;
+                QTextStream(stderr) << i18n("hi error: should specify the SMS's recipient by passing --destination <phone number>") << Qt::endl;
                 return 1;
             }
         } else if (parser.isSet(QStringLiteral("ring"))) {

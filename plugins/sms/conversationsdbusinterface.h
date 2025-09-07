@@ -33,9 +33,11 @@ class ConversationsDbusInterface : public QDBusAbstractAdaptor
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.kde.kdeconnect.device.conversations")
+    Q_PROPERTY(bool CanSendSms READ CanSendSms)
 
 public:
     explicit ConversationsDbusInterface(KdeConnectPlugin *plugin);
+    bool CanSendSms() const;
     ~ConversationsDbusInterface() override;
 
     void addMessages(const QList<ConversationMessage> &messages);
