@@ -1,0 +1,21 @@
+{
+    "$schema": "../kdeconnect.schema.json",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "adam.eric.fallon@gmail.com",
+                "Name": "Adam Fallon"
+            }
+        ],
+        "Description": "Use the paired device as a webcam",
+        "EnabledByDefault": true,
+        "Icon": "webcam",
+        "License": "GPL",
+        "Name": "Webcam"
+    },
+    "X-KdeConnect-OutgoingPacketType": [
+        "kdeconnect.webcam.request_stream"
+    ],
+    "X-KdeConnect-SupportedPacketType": [
+    ]
+}

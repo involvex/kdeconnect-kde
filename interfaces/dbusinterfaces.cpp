@@ -5,6 +5,7 @@
  */
 
 #include "dbusinterfaces.h"
+#include "generated/webcaminterface.h"
 
 QString DaemonDbusInterface::activatedService()
 {
@@ -201,6 +202,15 @@ ClipboardDbusInterface::ClipboardDbusInterface(const QString &deviceId, QObject 
                                                parent)
 {
     connect(this, &OrgKdeKdeconnectDeviceClipboardInterface::autoShareDisabledChanged, this, &ClipboardDbusInterface::autoShareDisabledChangedProxy);
+}
+
+WebcamDbusInterface::WebcamDbusInterface(const QString &deviceId, QObject *parent)
+    : OrgKdeKdeconnectDeviceWebcamInterface(DaemonDbusInterface::activatedService(),
+                                            QLatin1String("/modules/kdeconnect/devices/%1/webcam").arg(deviceId),
+                                            QDBusConnection::sessionBus(),
+                                            parent)
+{
+    connect(this, &OrgKdeKdeconnectDeviceWebcamInterface::isRunningChanged, this, &WebcamDbusInterface::isRunningChangedProxy);
 }
 
 #include "moc_dbusinterfaces.cpp"

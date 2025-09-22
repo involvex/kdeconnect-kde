@@ -74,6 +74,11 @@ PlasmaComponents.ItemDelegate {
         device: root.device
     }
 
+    Webcam {
+        id: webcam
+        device: root.device
+    }
+
     Kirigami.PromptDialog {
         id: prompt
         visible: false
@@ -203,6 +208,19 @@ PlasmaComponents.ItemDelegate {
                         prompt.subtitle = virtualmonitor.plugin.lastError;
                         prompt.visible = prompt.subtitle.length > 0;
                     }
+                }
+            }
+
+            PlasmaComponents.ToolButton {
+                id: disableWebcamButton
+                visible: webcam.available && webcam.plugin.isRunning
+
+                icon.name: webcam.iconName
+                checked: menu.status === PlasmaExtras.Menu.Open
+                text: i18n("Stop")
+
+                onPressed: {
+                    webcam.plugin.stopWebcam();
                 }
             }
 
