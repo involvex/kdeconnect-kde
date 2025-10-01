@@ -1,0 +1,22 @@
+{
+    "$schema": "../kdeconnect.schema.json",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "dev@dshatz.com",
+                "Name": "Daniels Šatcs"
+            }
+        ],
+        "Description": "Share geolocation data between your connected devices.",
+        "EnabledByDefault": true,
+        "Icon": "media-playback-start",
+        "License": "GPL",
+        "Name": "Geolocation"
+    },
+    "X-KdeConnect-OutgoingPacketType": [
+        "kdeconnect.geolocation.request"
+    ],
+    "X-KdeConnect-SupportedPacketType": [
+        "kdeconnect.geolocation.nmea"
+    ]
+}
