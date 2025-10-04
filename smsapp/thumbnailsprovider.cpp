@@ -24,8 +24,7 @@ QImage ThumbnailsProvider::requestImage(const QString &id, QSize *size, const QS
         }
         // Inform the caller of the image size we're giving them!
         *size = sizedPixmap.size();
-        QImage img = sizedPixmap.toImage();
-        return img;
+        return sizedPixmap.toImage();
     }
 
     return QImage();
