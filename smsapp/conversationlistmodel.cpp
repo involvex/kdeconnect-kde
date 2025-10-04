@@ -7,6 +7,8 @@
 
 #include "conversationlistmodel.h"
 
+#include <QApplication>
+#include <QMessageBox>
 #include <QPainter>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -73,8 +75,16 @@ void ConversationListModel::setDeviceId(const QString &deviceId)
         return;
     }
 
-    QQmlApplicationEngine *engine = qobject_cast<QQmlApplicationEngine *>(QQmlEngine::contextForObject(this)->engine());
-    m_thumbnailsProvider = dynamic_cast<ThumbnailsProvider *>(engine->imageProvider(QStringLiteral("thumbnailsProvider")));
+    m_thumbnailsProvider = ThumbnailsProvider::getInContextForObject(this);
+    if (!m_thumbnailsProvider) {
+        // For this to fail something has gone seriously wrong...
+        QString const title = i18n("Fatal error");
+        QString const body =
+            i18n("Could not switch to device: Unable to get ThumbnailsProvider for current context.\nPlease report this issue at bugs.kde.org.");
+        QMessageBox::critical(nullptr, title, body);
+        // ...thus, giving up is warrente
+        QApplication::quit();
+    }
 
     m_deviceId = deviceId;
     Q_EMIT deviceIdChanged();

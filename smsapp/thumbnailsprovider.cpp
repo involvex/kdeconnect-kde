@@ -5,11 +5,29 @@
  */
 
 #include "thumbnailsprovider.h"
+
 #include <QPixmap>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
 
 ThumbnailsProvider::ThumbnailsProvider()
     : QQuickImageProvider(QQuickImageProvider::Image)
 {
+}
+
+ThumbnailsProvider *ThumbnailsProvider::getInContextForObject(const QObject *obj)
+{
+    auto engine = QQmlEngine::contextForObject(obj)->engine();
+    if (!engine) {
+        qCritical() << "ThumbnailsProvider::getInContextForObject: No QML engine available for " << obj;
+        return nullptr;
+    }
+    auto imageProvider = engine->imageProvider(QStringLiteral("thumbnailsProvider"));
+    if (!imageProvider) {
+        qCritical() << "ThumbnailsProvider::getInContextForObject: Could not find thumbnailsProvider in QML engine";
+        return nullptr;
+    }
+    return dynamic_cast<ThumbnailsProvider *>(imageProvider);
 }
 
 QImage ThumbnailsProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
