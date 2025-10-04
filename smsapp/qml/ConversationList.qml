@@ -11,6 +11,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kirigami.delegates as KirigamiDelegates
+import org.kde.kirigami.platform as KirigamiPlatform
 import org.kde.kdeconnect.sms
 
 Kirigami.ScrollablePage
@@ -259,8 +260,8 @@ Kirigami.ScrollablePage
                     id: thumbnailItem
                     source: listItem.attachmentPreview === undefined ? "" : `image://thumbnailsProvider/${listItem.attachmentPreview}`
                     visible: listItem.attachmentPreview !== undefined
-                    width: 32
-                    height: 32
+                    width: KirigamiPlatform.Units.iconSizes.medium
+                    height: KirigamiPlatform.Units.iconSizes.medium
                     radius: 6
                 }
             }
