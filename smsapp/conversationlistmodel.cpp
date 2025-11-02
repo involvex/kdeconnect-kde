@@ -77,13 +77,9 @@ void ConversationListModel::setDeviceId(const QString &deviceId)
 
     m_thumbnailsProvider = ThumbnailsProvider::getInContextForObject(this);
     if (!m_thumbnailsProvider) {
-        // For this to fail something has gone seriously wrong...
-        QString const title = i18n("Fatal error");
-        QString const body =
-            i18n("Could not switch to device: Unable to get ThumbnailsProvider for current context.\nPlease report this issue at bugs.kde.org.");
-        QMessageBox::critical(nullptr, title, body);
-        // ...thus, giving up is warrente
-        QApplication::quit();
+        // This is very unlikely to fail, so if it does, we ought to log a scary error!
+        qCritical("Failed to load thumbnails provider, something didn't get initialised properly!");
+        qCritical("Thumbnails will not be shown.");
     }
 
     m_deviceId = deviceId;
