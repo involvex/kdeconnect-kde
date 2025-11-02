@@ -50,7 +50,8 @@ void ConversationModel::setThreadId(const qint64 &threadId)
     knownMessageIDs.clear();
     if (m_threadId != INVALID_THREAD_ID && !m_deviceId.isEmpty()) {
         requestMoreMessages();
-        m_thumbnailsProvider->clear();
+        if (m_thumbnailsProvider)
+            (*m_thumbnailsProvider)->clear();
     }
 }
 
@@ -88,8 +89,9 @@ void ConversationModel::setDeviceId(const QString &deviceId)
         QApplication::quit();
     }
 
-    // Clear any previous data on device change
-    m_thumbnailsProvider->clear();
+    // Clear any previous thumbnails on device change, if we have a thumbnailsProvider
+    if (m_thumbnailsProvider)
+        (*m_thumbnailsProvider)->clear();
 
     Q_EMIT deviceIdChanged(deviceId);
 }
@@ -175,13 +177,19 @@ void ConversationModel::createRowFromMessage(const ConversationMessage &message,
         AttachmentInfo attachmentInfo(attachment);
         attachmentInfoList.append(QVariant::fromValue(attachmentInfo));
 
+        // Only compute thumbnails if we have a working thumbnailsProvider
+        if (!m_thumbnailsProvider)
+            continue;
+
         if (attachment.mimeType().startsWith(QLatin1String("image")) || attachment.mimeType().startsWith(QLatin1String("video"))) {
             // The message contains thumbnail as Base64 String, convert it back into image thumbnail
             const QByteArray byteArray = attachment.base64EncodedFile().toUtf8();
             QPixmap thumbnail;
             thumbnail.loadFromData(QByteArray::fromBase64(byteArray));
 
-            m_thumbnailsProvider->addIcon(attachment.uniqueIdentifier(), QIcon(thumbnail));
+            // Unconditionally dereferencing here is fine, because we check that we have a
+            // thumbnailsProvider above this `if` case.
+            (*m_thumbnailsProvider)->addIcon(attachment.uniqueIdentifier(), QIcon(thumbnail));
         }
     }
 

@@ -231,8 +231,9 @@ void ConversationListModel::createRowFromMessage(const ConversationMessage &mess
         auto const attachment = message.attachments().last();
         QIcon attachmentPreview = SmsHelper::getThumbnailForAttachment(attachment);
 
-        // ...and store it in the ThumbnailsProvider
-        m_thumbnailsProvider->addIcon(attachment.uniqueIdentifier(), attachmentPreview);
+        // ...and store it in the ThumbnailsProvider, if we have one
+        if (m_thumbnailsProvider)
+            (*m_thumbnailsProvider)->addIcon(attachment.uniqueIdentifier(), attachmentPreview);
     }
 
     // For displaying single line subtitle out of the multiline messages to keep the ListItems consistent

@@ -10,12 +10,14 @@
 #include <QIcon>
 #include <QQuickImageProvider>
 
+#include <optional>
+
 class ThumbnailsProvider : public QQuickImageProvider
 {
 public:
     ThumbnailsProvider();
 
-    static ThumbnailsProvider *getInContextForObject(const QObject *obj);
+    static std::optional<ThumbnailsProvider *> getInContextForObject(const QObject *obj);
 
     QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize) override;
 

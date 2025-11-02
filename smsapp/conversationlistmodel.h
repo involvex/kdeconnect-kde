@@ -71,7 +71,7 @@ private:
     DeviceConversationsDbusInterface *m_conversationsInterface;
     QString m_deviceId;
 
-    ThumbnailsProvider *m_thumbnailsProvider;
+    std::optional<ThumbnailsProvider *> m_thumbnailsProvider;
 };
 
 #endif // CONVERSATIONLISTMODEL_H
