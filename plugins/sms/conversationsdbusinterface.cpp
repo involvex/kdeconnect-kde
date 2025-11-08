@@ -16,6 +16,9 @@
 #include <core/kdeconnectplugin.h>
 
 #include "kdeconnect_conversations_debug.h"
+#include <QDBusInterface>
+#include <QDBusMessage>
+#include <QDBusVariant>
 
 ConversationsDbusInterface::ConversationsDbusInterface(KdeConnectPlugin *plugin)
     : QDBusAbstractAdaptor(const_cast<Device *>(plugin->device()))
@@ -24,6 +27,22 @@ ConversationsDbusInterface::ConversationsDbusInterface(KdeConnectPlugin *plugin)
     , m_smsInterface(m_device)
 {
     ConversationMessage::registerDbusType();
+}
+
+// Pre-flight: respect phone-side SMS capability (Bug 509132)
+bool ConversationsDbusInterface::CanSendSms() const
+{
+    // Query the SMS plugin's DBus property directly
+    QDBusInterface props(QStringLiteral("org.kde.kdeconnect"),
+                         QStringLiteral("/modules/kdeconnect/devices/") + m_device + QStringLiteral("/sms"),
+                         QStringLiteral("org.freedesktop.DBus.Properties"));
+    bool canSend = true; // default if property not present (back-compat)
+    const QDBusMessage m = props.call(QStringLiteral("Get"), QStringLiteral("org.kde.kdeconnect.device.sms"), QStringLiteral("CanSendSms"));
+    if (m.type() == QDBusMessage::ReplyMessage && !m.arguments().isEmpty()) {
+        const auto v = qvariant_cast<QDBusVariant>(m.arguments().at(0));
+        canSend = v.variant().toBool();
+    }
+    return canSend;
 }
 
 ConversationsDbusInterface::~ConversationsDbusInterface()

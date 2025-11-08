@@ -157,9 +157,11 @@
         "kdeconnect.sms.request_conversations",
         "kdeconnect.sms.request_conversation",
         "kdeconnect.sms.request_attachment"
+
     ],
     "X-KdeConnect-SupportedPacketType": [
         "kdeconnect.sms.messages",
-        "kdeconnect.sms.attachment_file"
+        "kdeconnect.sms.attachment_file",
+        "kdeconnect.telephony.state"
     ]
 }

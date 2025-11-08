@@ -23,7 +23,11 @@
 
 #include "plugin_sms_debug.h"
 
+#include <QLoggingCategory>
+
 K_PLUGIN_CLASS_WITH_JSON(SmsPlugin, "kdeconnect_sms.json")
+
+static const auto PACKET_TYPE_TELEPHONY_STATE = QStringLiteral("kdeconnect.telephony.state");
 
 SmsPlugin::SmsPlugin(QObject *parent, const QVariantList &args)
     : KdeConnectPlugin(parent, args)
@@ -38,6 +42,18 @@ SmsPlugin::~SmsPlugin()
 
 void SmsPlugin::receivePacket(const NetworkPacket &np)
 {
+    // New: telephony state from Android (airplane mode / service, etc.)
+    // phone capability signal → cache & expose as DBus property
+    if (np.type() == PACKET_TYPE_TELEPHONY_STATE) {
+        const bool newVal = np.get<bool>(QStringLiteral("canSendSms"), true); // default true (back-compat)
+        if (m_canSendSms != newVal) {
+            m_canSendSms = newVal;
+            Q_EMIT TelephonyStateChanged(m_canSendSms);
+        }
+        qCDebug(KDECONNECT_PLUGIN_SMS) << "telephony.state canSendSms =" // DEBUG
+                                       << m_canSendSms;
+        return;
+    }
     if (np.type() == PACKET_TYPE_SMS_MESSAGES) {
         handleBatchMessages(np);
     }
