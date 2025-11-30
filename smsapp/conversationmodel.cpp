@@ -22,11 +22,10 @@ ConversationModel::ConversationModel(QObject *parent)
     , m_conversationsInterface(nullptr)
 {
     auto roles = roleNames();
-    roles.insert(FromMeRole, "fromMe");
-    roles.insert(DateRole, "date");
-    roles.insert(SenderRole, "sender");
-    roles.insert(AvatarRole, "avatar");
-    roles.insert(AttachmentsRole, "attachments");
+    roles.insert(Roles::FromMeRole, "fromMe");
+    roles.insert(Roles::DateRole, "date");
+    roles.insert(Roles::SenderRole, "sender");
+    roles.insert(Roles::AttachmentsRole, "attachments");
     setItemRoleNames(roles);
 }
 
@@ -48,7 +47,7 @@ void ConversationModel::setThreadId(const qint64 &threadId)
     clear();
     knownMessageIDs.clear();
     if (m_threadId != INVALID_THREAD_ID && !m_deviceId.isEmpty()) {
-        requestMoreMessages();
+        requestMoreMessages(false);
         m_thumbnailsProvider->clear();
     }
 }
@@ -62,7 +61,6 @@ void ConversationModel::setDeviceId(const QString &deviceId)
                                                << "of" << this;
     if (m_conversationsInterface) {
         disconnect(m_conversationsInterface, &DeviceConversationsDbusInterface::conversationUpdated, this, &ConversationModel::handleConversationUpdate);
-        disconnect(m_conversationsInterface, &DeviceConversationsDbusInterface::conversationLoaded, this, &ConversationModel::handleConversationLoaded);
         disconnect(m_conversationsInterface, &DeviceConversationsDbusInterface::conversationCreated, this, &ConversationModel::handleConversationCreated);
         delete m_conversationsInterface;
     }
@@ -71,7 +69,6 @@ void ConversationModel::setDeviceId(const QString &deviceId)
 
     m_conversationsInterface = new DeviceConversationsDbusInterface(deviceId, this);
     connect(m_conversationsInterface, &DeviceConversationsDbusInterface::conversationUpdated, this, &ConversationModel::handleConversationUpdate);
-    connect(m_conversationsInterface, &DeviceConversationsDbusInterface::conversationLoaded, this, &ConversationModel::handleConversationLoaded);
     connect(m_conversationsInterface, &DeviceConversationsDbusInterface::conversationCreated, this, &ConversationModel::handleConversationCreated);
 
     connect(m_conversationsInterface, &DeviceConversationsDbusInterface::attachmentReceived, this, &ConversationModel::filePathReceived);
@@ -118,16 +115,53 @@ bool ConversationModel::startNewConversation(const QString &textMessage, const Q
     return true;
 }
 
-void ConversationModel::requestMoreMessages(const quint32 &howMany)
+void ConversationModel::requestMoreMessages(bool is_prefetch)
 {
+    const qint64 requestBatchSize = 25;
+    const qint64 maxRequestBatchSize = requestBatchSize * 10;
+
     if (m_threadId == INVALID_THREAD_ID) {
         return;
     }
+
     const auto &numMessages = knownMessageIDs.size();
-    m_conversationsInterface->requestConversation(m_threadId, numMessages, numMessages + howMany);
+    if (numMessages > lastRequestedMessageIdx || !is_prefetch) {
+        // When requested directly by the fetchMore function, we always forward that request,
+        // even if still waiting for messages. Furthermore each time requestMoreMessages is
+        // called by fetchMore while still waiting for some items,
+        // the amount of fetched item is increased anyway (until the limit).
+        //
+        // In the case of increasing the amount of fetched items, the previous items are also fetched.
+        //
+        // Although somewhat wasteful in slow loading scenarios, this is necessary to prevent issues when
+        // the phone is disconnected and reconnected (although this should be handled better anyway),
+        // and when the users scrolls up the list of comments immediately after loading it.
+        //
+        // In the latter case it's important to "respect" every fetchMore call, because
+        // the UI might not call it again until some items arrive.
+        this->lastRequestedMessageIdx = lastRequestedMessageIdx + requestBatchSize;
+        if (this->lastRequestedMessageIdx - numMessages > maxRequestBatchSize) {
+            // Maybe the UI is fetching too many entries at once, or maybe the model is not responding,
+            // because there are no more messages, or for some other reason.
+            // This check is mainly to avoid any potential overflows
+            this->lastRequestedMessageIdx = maxRequestBatchSize;
+            qCDebug(KDECONNECT_SMS_CONVERSATION_MODEL) << "Reached a maximum number of pending messages";
+        }
+        m_conversationsInterface->requestConversation(m_threadId, numMessages, this->lastRequestedMessageIdx + 1);
+    }
 }
 
-void ConversationModel::createRowFromMessage(const ConversationMessage &message, int pos)
+void ConversationModel::prefetchIdx(const qint64 idx)
+{
+    // The distance of the currently visible item from the bottom of the list, below which we start prefetching.
+    // E.g if a user is looking at item 80 of a 100 element list,
+    // we would start prefetching with the prefetchRange set at 20
+    const qint64 prefetchRange = 20;
+    if (knownMessageIDs.size() - idx + 1 < prefetchRange)
+        requestMoreMessages(true);
+}
+
+void ConversationModel::createRowFromMessage(const ConversationMessage &message)
 {
     if (message.threadID() != m_threadId) {
         // Because of the asynchronous nature of the current implementation of this model, if the
@@ -155,9 +189,9 @@ void ConversationModel::createRowFromMessage(const ConversationMessage &message,
 
     auto item = new QStandardItem;
     item->setText(displayBody);
-    item->setData(message.isOutgoing(), FromMeRole);
-    item->setData(message.date(), DateRole);
-    item->setData(senderName, SenderRole);
+    item->setData(message.isOutgoing(), Roles::FromMeRole);
+    item->setData(message.date(), Roles::DateRole);
+    item->setData(senderName, Roles::SenderRole);
 
     QList<QVariant> attachmentInfoList;
     const QList<Attachment> attachmentList = message.attachments();
@@ -176,10 +210,25 @@ void ConversationModel::createRowFromMessage(const ConversationMessage &message,
         }
     }
 
-    item->setData(attachmentInfoList, AttachmentsRole);
+    item->setData(attachmentInfoList, Roles::AttachmentsRole);
 
-    insertRow(pos, item);
     knownMessageIDs.insert(message.uID());
+
+    // With the current design of the system, this should never happen, but if somehow it does,
+    // the event won't cause any issues
+    if (knownMessageIDs.size() > lastRequestedMessageIdx + 1) {
+        qCDebug(KDECONNECT_SMS_CONVERSATION_MODEL) << "More messages arrived then requested";
+        lastRequestedMessageIdx = knownMessageIDs.size() - 1;
+    }
+
+    // It is important to sort the items manually, so we know when a new message has arrived,
+    // and the UI can react accordingly
+    if (rowCount() > 0 && this->item(0)->data(Roles::DateRole).toLongLong() < message.date()) {
+        Q_EMIT gotNewMessage();
+        insertRow(0, item);
+    } else {
+        appendRow(item);
+    }
 }
 
 void ConversationModel::handleConversationUpdate(const QDBusVariant &msg)
@@ -191,7 +240,7 @@ void ConversationModel::handleConversationUpdate(const QDBusVariant &msg)
         qCDebug(KDECONNECT_SMS_CONVERSATION_MODEL) << "Saw update for thread" << message.threadID() << "but we are currently viewing" << m_threadId;
         return;
     }
-    createRowFromMessage(message, 0);
+    createRowFromMessage(message);
 }
 
 void ConversationModel::handleConversationCreated(const QDBusVariant &msg)
@@ -201,18 +250,8 @@ void ConversationModel::handleConversationCreated(const QDBusVariant &msg)
     if (m_threadId == INVALID_THREAD_ID && SmsHelper::isPhoneNumberMatch(m_addressList[0].address(), message.addresses().first().address())
         && !message.isMultitarget()) {
         m_threadId = message.threadID();
-        createRowFromMessage(message, 0);
+        createRowFromMessage(message);
     }
-}
-
-void ConversationModel::handleConversationLoaded(qint64 threadID)
-{
-    if (threadID != m_threadId) {
-        return;
-    }
-    // If we get this flag, it means that the phone will not be responding with any more messages
-    // so we should not be showing a loading indicator
-    Q_EMIT loadingFinished();
 }
 
 QString ConversationModel::getCharCountInfo(const QString &message) const
@@ -248,7 +287,7 @@ bool ConversationModel::canFetchMore(const QModelIndex & /* parent */) const
 
 void ConversationModel::fetchMore(const QModelIndex & /* parent */)
 {
-    requestMoreMessages();
+    requestMoreMessages(false);
 }
 
 #include "moc_conversationmodel.cpp"
