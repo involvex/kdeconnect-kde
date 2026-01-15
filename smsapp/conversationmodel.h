@@ -8,6 +8,7 @@
 #ifndef CONVERSATIONMODEL_H
 #define CONVERSATIONMODEL_H
 
+#include <QQueue>
 #include <QSet>
 #include <QStandardItemModel>
 
@@ -32,7 +33,6 @@ public:
         FromMeRole = Qt::UserRole,
         SenderRole, // The sender of the message. Undefined if this is an outgoing message
         DateRole,
-        AvatarRole, // URI to the avatar of the sender of the message. Undefined if outgoing.
         AttachmentsRole, // The list of attachments. Undefined if there is no attachment in a message
     };
 
@@ -55,27 +55,27 @@ public:
 
     Q_INVOKABLE bool sendReplyToConversation(const QString &textMessage, QList<QUrl> attachmentUrls);
     Q_INVOKABLE bool startNewConversation(const QString &textMessage, const QList<ConversationAddress> &addressList, QList<QUrl> attachmentUrls);
-    Q_INVOKABLE void requestMoreMessages(const quint32 &howMany = 10);
 
     Q_INVOKABLE QString getCharCountInfo(const QString &message) const;
 
     Q_INVOKABLE void requestAttachmentPath(const qint64 &partID, const QString &UniqueIdentifier);
 
+    Q_INVOKABLE void prefetchIdx(const qint64 idx);
+    void requestMoreMessages(bool is_prefetch);
     bool canFetchMore(const QModelIndex &parent) const override;
     void fetchMore(const QModelIndex &parent) override;
 
 Q_SIGNALS:
-    void loadingFinished();
+    void gotNewMessage();
     void filePathReceived(QString filePath, QString fileName);
     void deviceIdChanged(const QString &value);
 
 private Q_SLOTS:
     void handleConversationUpdate(const QDBusVariant &message);
-    void handleConversationLoaded(qint64 threadID);
     void handleConversationCreated(const QDBusVariant &message);
 
 private:
-    void createRowFromMessage(const ConversationMessage &message, int pos);
+    void createRowFromMessage(const ConversationMessage &message);
 
     DeviceConversationsDbusInterface *m_conversationsInterface;
     ThumbnailsProvider *m_thumbnailsProvider;
@@ -83,6 +83,8 @@ private:
     qint64 m_threadId = INVALID_THREAD_ID;
     QList<ConversationAddress> m_addressList;
     QSet<qint32> knownMessageIDs; // Set of known Message uIDs
+
+    qint64 lastRequestedMessageIdx = -1; // The index of the last message we are waiting for (may not arrive or exist)
 };
 
 #endif // CONVERSATIONMODEL_H
